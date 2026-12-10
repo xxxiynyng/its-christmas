@@ -277,6 +277,17 @@ const ROCK: RGB = [40, 54, 98]
 const ROCK_SHADE: RGB = [26, 36, 72]
 const SNOW_LIT: RGB = [222, 230, 248]
 const SNOW_SHADE: RGB = [150, 168, 214]
+// At night the peaks' snow sits back in the dark rather than glowing white:
+// each snow colour on the mountains has a dimmer night twin, drawn by class so
+// the daylight look can bring the white back.
+const PEAK_SNOW: [RGB, string, RGB][] = [
+  [SNOW_FAR, 'pk0', [118, 134, 182]],
+  [SNOW_FAR_SHADE, 'pk1', [92, 108, 160]],
+  [SNOW_LIT, 'pk2', [140, 154, 196]],
+  [SNOW_SHADE, 'pk3', [96, 112, 162]],
+]
+const PEAK_NIGHT = new Map(PEAK_SNOW.map(([day, cls, night]) => [rgb(day), { cls, night }]))
+const PEAK_CSS = (look: 'day' | 'night') => PEAK_SNOW.map(([day, cls, night]) => `.${cls}{fill:${rgb(look === 'day' ? day : night)}}`).join('')
 const MIST: RGB = [108, 130, 188]
 const MIST_TOP = 62
 const SHORE = 88 // the far shore: the pines' feet, where the water begins
@@ -403,7 +414,12 @@ function stillScene(): {
   // What stands beyond the water, kept by cell so the water can mirror it.
   const far = new Map<number, RGB>()
   const keep = (x: number, y: number, c: RGB) => x >= X0 && x < X1 && far.set(y * 1000 + x - X0, c)
-  const mount = (x: number, y: number, c: RGB) => (hills.put(x, y, c), keep(x, y, c))
+  // The water mirrors the night snow: the day wash covers the reflection anyway.
+  const mount = (x: number, y: number, c: RGB) => {
+    const peak = PEAK_NIGHT.get(rgb(c))
+    if (peak) (hills.put(x, y, peak.cls), keep(x, y, peak.night))
+    else (hills.put(x, y, c), keep(x, y, c))
+  }
   const paint = (x: number, y: number, c: RGB) => (px.put(x, y, c), keep(x, y, c))
 
   // Moon: a crescent, cut by a second disc up and to the right.
@@ -979,7 +995,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
   const groundColors = [0, 1, 2, 3].map(i => `.g${i}{fill:${rgb(mix(GROUND_TOP, GROUND_LOW, i / 3))}}`).join('')
 
   const css =
-    `${groundColors}.vl{fill:rgb(255,210,130)}.rl{fill:rgb(255,190,110);opacity:.5}` +
+    `${groundColors}${PEAK_CSS('night')}.vl{fill:rgb(255,210,130)}.rl{fill:rgb(255,190,110);opacity:.5}` +
     `.dk0{fill:rgb(255,110,110)}.dk1{fill:rgb(255,226,140)}.dk2{fill:rgb(150,255,170)}.dk3{fill:rgb(160,205,255)}.dkr{opacity:.4}.dk{animation:dkt ease-in-out infinite alternate}@keyframes dkt{from{opacity:.55}to{opacity:1}}.dk.dk0{animation-duration:2.3s}.dk.dk1{animation-duration:3.1s}.dk.dk2{animation-duration:2.7s}.dk.dk3{animation-duration:3.6s}` +
     `.ln{fill:rgb(255,220,150);animation:flick 2.9s ease-in-out infinite alternate}.lnr{fill:rgb(255,200,120);opacity:.45}@keyframes flick{0%{opacity:1}40%{opacity:.8}70%{opacity:.95}100%{opacity:.85}}` +
     `.v0{animation:tw 3.1s ease-in-out infinite alternate}.v1{animation:tw 4.3s ease-in-out infinite alternate}.v2{animation:tw 5.7s ease-in-out infinite alternate}.v3{animation:tw 2.6s ease-in-out infinite alternate}` +
@@ -993,6 +1009,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `@media ${sky === 'day' ? 'all' : sky === 'night' ? 'not all' : '(prefers-color-scheme: light)'}{` +
     `.sk0{stop-color:#5b86bd}.sk1{stop-color:#7a9fcb}.sk2{stop-color:#9dbad9}.sk3{stop-color:#c0d3e6}.sk4{stop-color:#dde8f2}` +
     `.star,.moon,.mw,.sh0,.sh1{display:none}` +
+    PEAK_CSS('day') +
     `.day{display:inline;fill:rgb(150,176,210);opacity:.42;mix-blend-mode:screen}}` +
     `.star{animation:tw ease-in-out infinite alternate}.s0{animation-duration:2.4s}.s1{animation-duration:3.3s}.s2{animation-duration:4.1s}.s3{animation-duration:5.2s}` +
     `.fall{animation:fall linear infinite}.sway{animation:ease-in-out infinite alternate}.sw1{animation-name:sw1}.sw2{animation-name:sw2}.sw3{animation-name:sw3}` +
