@@ -69,7 +69,7 @@ export const SCENE = 'snowy-night'
 
 // The veil for each window: pale over a light one, deep blue over a dark one.
 export const GLASS_LIGHT = { blur: 0, tint: 'rgb(251,252,255)', opacity: 0.7 }
-export const GLASS_DARK = { blur: 0, tint: 'rgb(13,22,32)', opacity: 0.6 }
+export const GLASS_DARK = { blur: 0, tint: 'rgb(13,22,32)', opacity: 0.8 }
 
 export const LOOK: ThemeSetArgs = {
   colors: theme,
