@@ -15,7 +15,7 @@ Snow falls behind your Claude Code session.
 At the prompt of a Claude Code terminal session:
 
 ```
-/plugin install let-it-snow --marketplace xxxiynyng/claude-code-let-it-snow
+/plugin install let-it-snow --marketplace xxxiynyng/its-christmas
 ```
 
 Answer `y` to add the marketplace, then pick a scope (user is the first).
@@ -23,10 +23,10 @@ Answer `y` to add the marketplace, then pick a scope (user is the first).
 From a shell:
 
 ```
-claude plugin install let-it-snow --marketplace xxxiynyng/claude-code-let-it-snow
+claude plugin install let-it-snow --marketplace xxxiynyng/its-christmas
 ```
 
-In the desktop app, where `/plugin` does not run: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `xxxiynyng/claude-code-let-it-snow`, then **Add plugin**.
+In the desktop app, where `/plugin` does not run: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `xxxiynyng/its-christmas`, then **Add plugin**.
 
 ## Control the snow
 
