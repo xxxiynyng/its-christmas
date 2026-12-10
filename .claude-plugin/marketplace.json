@@ -1,6 +1,14 @@
 {
   "name": "let-it-snow",
   "description": "A snowy Christmas theme for Claude Code.",
-  "owner": { "name": "ITlearning", "url": "https://github.com/ITlearning" },
-  "plugins": [{ "name": "let-it-snow", "source": "./" }]
+  "owner": {
+    "name": "xxxiynyng",
+    "url": "https://github.com/xxxiynyng"
+  },
+  "plugins": [
+    {
+      "name": "let-it-snow",
+      "source": "./"
+    }
+  ]
 }

@@ -24,7 +24,7 @@ type Props = { density: number; speed: number; wind: number }
 
 // Width-1 glyphs only: far, mid and near flakes.
 const GLYPHS = [['·', '.'], ['•', '*'], ['❅', '❆', '✻', '*']] as const
-const SPEED = [0.12, 0.22, 0.38] as const
+const SPEED = [0.085, 0.155, 0.27] as const
 const MID_COLOR = '#9cc3e8'
 
 function pick<T>(list: readonly T[]): T {
