@@ -36,6 +36,8 @@ A big fir in front of the log cabin, on the right of the scene. Snow rests on th
 
 It starts when the session starts, then about every 2 minutes, and right away when you type `/snow tree`.
 
+![Santa walks home along his footprints and steps in through the cabin door](docs/scene-night-door.png)
+
 | When | What happens |
 | --- | --- |
 | 0–4.4 s | The cabin door swings open on the warm room and Santa steps out, hat first. He shuts the door behind him, looks out at you for a moment, then walks to the ladder by the tree, leaving footprints. Four presents drop in under the tree one by one. |
