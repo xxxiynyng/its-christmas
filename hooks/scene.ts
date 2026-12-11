@@ -315,7 +315,8 @@ const BOW_DARK: RGB = [140, 26, 40]
 // The dock, out from the near bank, and the lantern on its far post.
 // The whole lake sits this many cells left of its first place.
 const LAKE_SHIFT = -6
-const DOCK = { x0: 38 + LAKE_SHIFT, x1: 58 + LAKE_SHIFT, y: 98 }
+// Right of the moon's path on the water, so the two don't overlap.
+const DOCK = { x0: 48 + LAKE_SHIFT, x1: 68 + LAKE_SHIFT, y: 98 }
 const LANTERN: [number, number] = [DOCK.x0, DOCK.y - 12]
 
 const FIELD: RGB = [186, 198, 232]
