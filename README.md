@@ -15,9 +15,10 @@ A snowy winter scene behind your Claude Code conversation. In the desktop app, p
 - **Scenery**: snowy peaks, a deep forest, a small lake with a decorated dock, and on the right a log cabin and a big tree. The cabin's windows are lit, lights twinkle along its roof, and smoke curls up from the chimney. The snowfield behind the conversation is left empty so the text stays easy to read.
 - **Snow**: falls more slowly than in the original. There are three levels: off, light and normal.
 - **Night and day**: by default a dark window gets night and a light window gets an overcast winter day. A command can pin either one.
+- **Skating, by day only**: in daylight the lake freezes over, and a little girl in a red hooded coat skates on it. She pushes off twice, glides a long way on one skate and slows to a stop, rests and looks around, twirls once and nearly falls once, over and over (about 60 s).
 - **Glass behind the conversation**: a thin pale tint with no blur, so the pixel art stays crisp.
 
-| The sleigh at night | An overcast winter day |
+| The sleigh at night | An overcast winter day, skating on the frozen lake |
 | --- | --- |
 | ![Santa's sleigh passing the moon](docs/scene-night-sleigh.png) | ![The day scene](docs/scene-day.png) |
 

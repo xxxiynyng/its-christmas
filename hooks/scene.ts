@@ -67,10 +67,11 @@ const FLAKE: RGB = [236, 242, 255]
 
 // Santa: red hat and suit, white trim and beard, black belt, gloves and boots.
 const PERSON: Record<string, RGB> = { r: [200, 40, 48], w: [244, 244, 248], s: [240, 196, 160], k: [34, 28, 32] }
-const P_STAND = ['.rrw', '.ww.', '.sw.', 'rwwr', 'rrrk', 'kkk.', '.rr.', '.kk.']
-const P_CLIMB_A = ['.rrw', '.ww.', '.swk', 'rwwr', 'rrr.', 'kkkk', '.r..', '.k..']
-const P_CLIMB_B = ['.rrw', '.ww.', '.sw.', 'rwwk', 'rrr.', 'kkk.', '.rr.', '..k.']
-const P_REACH = ['...k', '.rrr', '.wwr', '.sw.', 'rwwr', 'kkk.', '.rr.', '.kk.']
+const P_STAND = ['.rrw', '.ww.', '.sw.', 'rwwr', 'rwwr', 'rrrk', 'kkk.', '.rr.', '.kk.']
+const P_CLIMB_A = ['.rrw', '.ww.', '.swk', 'rwwr', 'rwwr', 'rrr.', 'kkkk', '.r..', '.k..']
+const P_CLIMB_B = ['.rrw', '.ww.', '.sw.', 'rwwk', 'rwwr', 'rrr.', 'kkk.', '.rr.', '..k.']
+const P_REACH = ['...k', '.rrr', '.wwr', '.sw.', 'rwwr', 'rwwr', 'kkk.', '.rr.', '.kk.']
+const PERSON_H = P_STAND.length // rows, hat to boots
 const STAR_SPRITE = ['..#..', '..c..', '##c##', '.###.', '.#.#.']
 const STAR_HEART: RGB = [255, 246, 214]
 const DEER_A = ['........#.#', '.........#.', '........###', '.......##..', '.#######...', '########...', '.######....', '#......#...', '#.......#..']
@@ -413,7 +414,7 @@ function paintRange(
 }
 
 function stillScene(): {
-  moon: string; mountains: string; back: string; lights: string; reflect: string; shimmer: string[]; ripples: string[]; water: string; tree: string; ladder: string
+  moon: string; mountains: string; back: string; lights: string; reflect: string; shimmer: string[]; ripples: string[]; water: string; ice: string; tree: string; ladder: string
 } {
   const random = seeded(5)
   const hills = new Pixels()
@@ -603,6 +604,16 @@ function stillScene(): {
     cell(b, y0, BOW)
   }
   for (const [x, y, c] of dock.values()) px.put(x, y, c)
+  // The ice by day: the water, leaving out the cells the dock stands in.
+  let ice = ''
+  for (let y = SHORE + 1; y < GROUND; y += 1) {
+    let run = -1
+    for (let x = X0; x <= X1; x += 1) {
+      const wet = x < X1 && isWater(x, y) && !dock.has(`${x},${y}`)
+      if (wet && run < 0) run = x
+      if (!wet && run >= 0) (ice += `M${run * G} ${y * G}h${(x - run) * G}v${G}h${-(x - run) * G}z`, (run = -1))
+    }
+  }
   lights.put(lx, ly, 'ln'); lights.put(lx, ly + 1, 'ln')
   for (let j = 0; j <= 6; j += 1) if (isWater(lx, DOCK.y + 2 + j) && h01(lx, j, 73) > 0.2) reflect.put(lx + (j % 3 === 2 ? 1 : 0), DOCK.y + 2 + j, 'lnr')
 
@@ -672,7 +683,7 @@ function stillScene(): {
   ladder.put(Math.round(ladderX(GROUND) - 2), GROUND, LADDER_FOOT)
   ladder.put(Math.round(ladderX(GROUND) + 2), GROUND, LADDER_FOOT)
 
-  return { moon: moonPx.svg(), mountains: hills.svg(), back: px.svg(), lights: lights.svg(), reflect: reflect.svg(), shimmer, ripples, water, tree: tree.svg(), ladder: ladder.svg() }
+  return { moon: moonPx.svg(), mountains: hills.svg(), back: px.svg(), lights: lights.svg(), reflect: reflect.svg(), shimmer, ripples, water, ice, tree: tree.svg(), ladder: ladder.svg() }
 }
 
 // Every pixel of the fir's crown.
@@ -867,7 +878,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
   const live = elapsed < STORY
   const delay = `animation-delay:${n(-elapsed)}s`
   const steps = Math.floor((GROUND - LADDER_TOP) / RUNG)
-  const at = (x: number, feet: number) => `transform:translate(${n(x * G)}px,${n((feet - 8) * G)}px)`
+  const at = (x: number, feet: number) => `transform:translate(${n(x * G)}px,${n((feet - PERSON_H) * G)}px)`
   // On the ladder, the climber's left edge follows its slant.
   const on = (feet: number) => at(Math.round(ladderX(feet) - 2), feet)
 
@@ -911,7 +922,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
   }
 
   // The star: carried, handed up to the tip, set, and flaring.
-  const hand: [number, number] = [Math.round(ladderX(LADDER_TOP) - 2) + 3, LADDER_TOP - 8]
+  const hand: [number, number] = [Math.round(ladderX(LADDER_TOP) - 2) + 3, LADDER_TOP - PERSON_H]
   const off = `translate(${n((hand[0] - CX) * G)}px,${n((hand[1] - TIP) * G)}px)`
 
   const css =
@@ -941,7 +952,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
         `.bulb{animation:bulb-on .35s linear both}`
       : '') +
     `.breathe{animation:breathe 4.2s ease-in-out infinite alternate}@keyframes breathe{from{opacity:.55}to{opacity:.9}}` +
-    `.who{transform:translate(${n(OFF_X * G)}px,${n((GROUND - 8) * G)}px)}.p-a,.p-b,.p-reach,.carry{opacity:0}` +
+    `.who{transform:translate(${n(OFF_X * G)}px,${n((GROUND - PERSON_H) * G)}px)}.p-a,.p-b,.p-reach,.carry{opacity:0}` +
     // Between stories nobody is there: no Santa, ladder, presents or footprints.
     `.cast,${GIFTS.map((_, i) => `.gift${i}`).join(',')},${legs.map((_, k) => `.tr${k}`).join(',')}{opacity:0}`
 
@@ -979,7 +990,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
     `<g class="who">` +
     `<g class="p-stand">${sprite(P_STAND, PERSON)}</g><g class="p-a">${sprite(P_CLIMB_A, PERSON)}</g>` +
     `<g class="p-b">${sprite(P_CLIMB_B, PERSON)}</g><g class="p-reach">${sprite(P_REACH, PERSON)}</g>` +
-    `<g class="carry"><circle cx="${4.5 * G}" cy="${3.5 * G}" r="${2 * G}" fill="url(#gold)"/><rect x="${4 * G}" y="${3 * G}" width="${G}" height="${G}" fill="${rgb(GOLD)}"/></g>` +
+    `<g class="carry"><circle cx="${4.5 * G}" cy="${4.5 * G}" r="${2 * G}" fill="url(#gold)"/><rect x="${4 * G}" y="${4 * G}" width="${G}" height="${G}" fill="${rgb(GOLD)}"/></g>` +
     `</g>`
 
   return { spill, deco, person, prints, css }
@@ -1215,8 +1226,112 @@ function parkedSleigh(age: number): string {
   )
 }
 
+// ---------------------------------------------------------------- skater
+// By day the lake freezes, and a little girl in a red hooded coat skates about
+// on the ice at its left, clear of the dock and of the chat. She pushes off with
+// a few strokes, then glides on one skate till she slows to a stop; she rests
+// and looks around, twirls once and nearly falls once. Drawn facing us; from behind
+// for the twirl. Her skates point the way she is going.
+const KID = ['.RRR.', 'RwwwR', 'RKSKR', 'RCwCR', 'MRyRM']
+const KID_BACK = ['.RRR.', 'RRRRR', 'RRDRR', 'RRDRR', 'MRRRM']
+const KID_COLORS: Record<string, RGB> = {
+  R: [206, 46, 60], D: [176, 36, 50], w: [252, 252, 254], S: [248, 212, 184], K: [44, 34, 44],
+  C: [246, 150, 162], y: [255, 210, 110], M: [255, 210, 110], L: [70, 60, 110], I: [196, 206, 222],
+}
+const KID_LEGS = { apart: ['L...L', 'I...I'], together: ['.L.L.', 'II.II'], glide: ['.L.L.', 'II...'] }
+const SKATE = { cx: 26, cy: 100 } // the middle of the ice she keeps to, in cells
+const LOOP = 60 // seconds before the wandering repeats
+const STROKE = 0.4 // seconds per push of a skate
+const PUSH = 0.8 // seconds of pushing before she glides
+// Where she is (cells from the middle) at each moment of the loop; between
+// marks she pushes off and glides to a stop. Two marks in one place: a rest.
+const MARKS: [number, number, number][] = [
+  [0, -8, -2], [5, 6, -2], [9.5, -3, 2], [11.5, -3, 2], [16.5, -9, 1], [18.5, -9, 1], [20.1, -9, 1],
+  [25.6, 9, -1], [27.6, 9, -1], [32.5, -2, 2], [33.3, -2, 2], [34.5, -2, 2], [39.5, -10, 0], [44, 4, 0],
+  [48.5, -6, 2], [50.5, -6, 2], [55, 8, 0], [60, -8, -2],
+]
+const SPIN: [number, number] = [18.5, 20.1] // a twirl on the spot
+const TWIRLS = 6 // quarter turns in it: face, back, face, back...
+const WOBBLE: [number, number] = [32.5, 33.3] // nearly falling, as she stops
+
+function skaters(elapsed: number): string {
+  const x0 = SKATE.cx - Math.floor(KID[0]!.length / 2)
+  const y0 = SKATE.cy - KID.length - 1
+  const d = `animation-delay:${phase(0, LOOP, elapsed)}s`
+  // One body; only the legs change with what she is doing.
+  const legs = (rows: string[]) => sprite(rows, KID_COLORS, x0, y0 + KID.length)
+  const pose = (cls: string, inner: string) => `<g class="${cls}" style="${d}">${inner}</g>`
+  const strokes = [KID_LEGS.apart, KID_LEGS.together].map((l, i) => `<g class="${i ? 'kb' : 'ka'}" style="animation-delay:${phase(0, STROKE * 2, elapsed)}s">${legs(l)}</g>`).join('')
+  return (
+    `<g class="skate"><g class="glide" style="${d}"><g class="turn" style="${d};transform-origin:${(x0 + KID[0]!.length / 2) * G}px 0">` +
+    sprite(KID, KID_COLORS, x0, y0) + pose('push', strokes) + pose('coast', legs(KID_LEGS.glide)) + pose('still', legs(KID_LEGS.together)) +
+    `</g>${pose('back', sprite(KID_BACK, KID_COLORS, x0, y0))}</g></g>`
+  )
+}
+
+function skateCss(): string {
+  const pc = (t: number) => n((t / LOOP) * 100)
+  const at = (x: number, y: number) => `transform:translate(${n(x * G)}px,${n(y * G)}px)`
+  // Pushing off fast, then slowing as she glides.
+  const glide: string[] = []
+  for (const [t, x, y] of MARKS) {
+    if (t > WOBBLE[0] && t < WOBBLE[1]) continue
+    glide.push(`${pc(t)}%{${at(x, y)};animation-timing-function:cubic-bezier(.35,.45,.45,1)}`)
+    if (t === WOBBLE[0]) for (let k = 1; k < 6; k += 1) glide.push(`${pc(t + (k / 6) * (WOBBLE[1] - WOBBLE[0]))}%{${at(x + (k % 2 ? 0.5 : -0.5), y)}}`)
+  }
+  // Which pose shows when: pushing, then coasting on one skate; still at rest.
+  const shows: [number, string][] = []
+  const turns: string[] = []
+  let last = 0
+  for (let i = 0; i + 1 < MARKS.length; i += 1) {
+    const [t, x, y] = MARKS[i]!
+    const [u, nx, ny] = MARKS[i + 1]!
+    if (t === WOBBLE[0]) shows.push([t, 'push'])
+    else if (nx === x && ny === y) shows.push([t, 'still'])
+    else {
+      shows.push([t, 'push'])
+      shows.push([Math.min(t + PUSH, u - 0.4), 'coast'])
+    }
+    const f = nx === x ? last : nx > x ? 1 : -1
+    if (f !== last) turns.push(`${pc(t)}%{transform:scale(${f},1)}`)
+    last = f
+  }
+  const keys = (cls: string) => {
+    let was = -1
+    const ks = shows.map(([t, c]) => {
+      const o = c === cls ? 1 : 0
+      if (o === was) return ''
+      was = o
+      return `${pc(t)}%{opacity:${o}}`
+    })
+    return `.${cls}{animation:${cls} ${LOOP}s step-end infinite}@keyframes ${cls}{${ks.join('')}}`
+  }
+  // The twirl: her back shows every other quarter.
+  const q = (SPIN[1] - SPIN[0]) / TWIRLS
+  const backs: string[] = []
+  for (let k = 1; k < TWIRLS; k += 2) backs.push(`${pc(SPIN[0] + k * q)}%{opacity:1}${pc(SPIN[0] + (k + 1) * q)}%{opacity:0}`)
+  return (
+    keys('push') + keys('coast') + keys('still') +
+    `.back{opacity:0;animation:back ${LOOP}s step-end infinite}@keyframes back{0%{opacity:0}${backs.join('')}}` +
+    `.glide{animation:glide ${LOOP}s infinite}@keyframes glide{${glide.join('')}}` +
+    `.turn{animation:turn ${LOOP}s step-end infinite}@keyframes turn{${turns.join('')}}` +
+    `.ka{animation:flip-a ${STROKE * 2}s step-end infinite}.kb{animation:flip-b ${STROKE * 2}s step-end infinite}`
+  )
+}
+const SKATE_CSS = skateCss()
+
+// The lake frozen over, by day: pale ice with a few bright streaks.
+function iceStreaks(): string {
+  const px = new Pixels()
+  for (let y = SHORE + 1; y < GROUND; y += 1)
+    for (let x = X0; x < X1; x += 1)
+      if (isWater(x, y) && isWater(x + 3, y) && h01(Math.floor(x / 4), y, 91) < 0.08) for (let k = 0; k < 4; k += 1) if (isWater(x + k, y)) px.put(x + k, y, [244, 248, 255])
+  return px.svg()
+}
+
 const STILL = stillScene()
 const ORNAMENTS = ornaments()
+const ICE_STREAKS = iceStreaks()
 const STARS = starField()
 // The sleigh's visit: it crosses the sky, then runs in along the snow from
 // the left edge and stops at the left, clear of the chat in the middle.
@@ -1309,11 +1424,11 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `.smoke{fill:rgb(206,214,234);opacity:.35;animation:smoke 7.2s linear infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,0)}15%{opacity:.45}100%{opacity:0;transform:translate(${3 * G}px,${-12 * G}px)}}` +
     // Night in a dark window; a pale winter day in a light one: the sky clears,
     // the moon and stars go, and daylight washes the far shore and the water.
-    `.day{display:none}` +
+    `.day,.ice,.skate{display:none}.ice{fill:rgb(176,198,232)}.ice-s{opacity:.55}` + SKATE_CSS +
     // /snow day and /snow night pin one look, whatever the window.
     `@media ${sky === 'day' ? 'all' : sky === 'night' ? 'not all' : '(prefers-color-scheme: light)'}{` +
     `.sk0{stop-color:#5b86bd}.sk1{stop-color:#7a9fcb}.sk2{stop-color:#9dbad9}.sk3{stop-color:#c0d3e6}.sk4{stop-color:#dde8f2}` +
-    `.star,.moon,.mw,.sh0,.sh1{display:none}` +
+    `.star,.moon,.mw,.sh0,.sh1,.rp0,.rp1{display:none}.ice,.skate{display:inline}` +
     PEAK_CSS('day') +
     `.day{display:inline;fill:rgb(150,176,210);opacity:.42;mix-blend-mode:screen}}` +
     `.star{animation:tw ease-in-out infinite alternate}.s0{animation-duration:2.4s}.s1{animation-duration:3.3s}.s2{animation-duration:4.1s}.s3{animation-duration:5.2s}` +
@@ -1335,7 +1450,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `@keyframes gallop{from{transform:translate(0,${-0.7 * G}px)}to{transform:translate(0,${0.7 * G}px)}}` +
     tale.css +
     settle.css +
-    `@media (prefers-reduced-motion: reduce){*{animation:none!important}.flip-b,.fly,.land,.lsh{display:none}}`
+    `@media (prefers-reduced-motion: reduce){*{animation:none!important}.flip-b,.fly,.land,.lsh,.push,.coast,.back{display:none}.still{opacity:1}}`
 
   const defs =
     `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${skyStops}</linearGradient>` +
@@ -1369,9 +1484,11 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     STILL.reflect +
     `<g class="rp0"><path fill="${rgb(WATER_GLINT)}" opacity=".35" d="${STILL.ripples[0]}"/></g><g class="rp1"><path fill="${rgb(WATER_GLINT)}" opacity=".35" d="${STILL.ripples[1]}"/></g>` +
     `<g class="sh0"><path fill="${rgb(MOON)}" opacity=".7" d="${STILL.shimmer[0]}"/></g><g class="sh1"><path fill="${rgb(MOON)}" opacity=".7" d="${STILL.shimmer[1]}"/></g>` +
+    `<g class="ice"><path d="${STILL.ice}"/><g class="ice-s">${ICE_STREAKS}</g></g>` +
     STILL.lights +
     `<circle cx="${(LANTERN[0] + 0.5) * G}" cy="${(LANTERN[1] + 1) * G}" r="${7 * G}" fill="url(#warm)" shape-rendering="auto"/>` +
     `<rect class="day" x="${X0 * G}" width="${SPAN * G}" height="${H}"/>` +
+    skaters(elapsed) +
     flakes(0, 101) +
     (sleighAge !== undefined && sleighAge < SLEIGH_SECONDS ? sleigh(sleighAge) : '') +
     cabin(elapsed) +
