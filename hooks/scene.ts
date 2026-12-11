@@ -1,11 +1,11 @@
 // The desktop and mobile backdrop, drawn as pixel art after snow.py: a blue
 // winter night with a crescent moon over steep snowy peaks fading into mist,
 // a dark lake with village lights along its far shore and a dock dressed with a garland and a lantern by the bank,
-// and on the right a big fir. When the session starts, Santa comes with a
-// stepladder, carries a star up it and sets it on top; it flares and the
+// and on the right a big fir. When the session starts, Santa walks out of the
+// cabin to the stepladder, leaving footprints, carries a star up it and sets it on top; it flares and the
 // lights come on from the top down, warming the snow, and he climbs down,
 // while presents drop in under the tree. Then Santa, the ladder and the
-// presents fade away, leaving the lit tree. A sleigh crosses the
+// presents fade away, and his footprints with them, leaving the lit tree. A sleigh crosses the
 // sky on /snow sleigh. Santa and the sleigh also come back by themselves
 // (register.tsx). Snow falls in three layers.
 //
@@ -81,7 +81,7 @@ const GIFTS: { rows: string[]; colors: Record<string, RGB>; x: number; at: numbe
   { rows: ['.y.y..', '..y...', 'wwywws', 'bwybbd', 'yyyyyd', 'bbybbd', 'bbybbd'], colors: { b: [196, 38, 52], d: [128, 20, 34], y: [255, 206, 104], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: 3, at: 0.5 },
   { rows: ['.r.r.', '..r..', 'wwrws', 'gwrgd', 'rrrrd', 'ggrgd'], colors: { g: [40, 132, 86], d: [24, 86, 58], r: [230, 60, 70], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: 10, at: 1.0 },
   { rows: ['.yy.', 'wyws', 'cycd', 'yyyd', 'cycd'], colors: { c: [96, 140, 220], d: [60, 92, 160], y: [255, 206, 104], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -7, at: 1.5 },
-  { rows: ['.rr.', 'wrws', 'orwd', 'rrrd', 'orod', 'orod'], colors: { o: [232, 176, 72], d: [176, 120, 44], r: [204, 44, 58], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -24, at: 2.0 },
+  { rows: ['.rr.', 'wrws', 'orwd', 'rrrd', 'orod', 'orod'], colors: { o: [232, 176, 72], d: [176, 120, 44], r: [204, 44, 58], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -18, at: 2.0 },
 ]
 const SLEIGH = ['...rr.....', '..rrrr.gg.', '#.rrrr.gg.', '#########.', '.########.', '..#....#..', '##########']
 
@@ -207,8 +207,8 @@ const phase = (offset: number, period: number, elapsed: number) => n(-(((offset 
 // ---------------------------------------------------------------- layout
 
 const GROUND = Math.round(PH * 0.84) // 105
-const TREE_H = 47 // 10% smaller than the original 52
-const CX = 186 // moved right of the veil's edge (was 170)
+const TREE_H = 36 // smaller than the original 52, to share the right with the cabin
+const CX = 184 // right of the veil's edge (was 170)
 const TIP = GROUND - TREE_H
 const HW_MAX = TREE_H * 0.42
 const LADDER_CX = CX - 4.5
@@ -313,22 +313,27 @@ const GARLAND_DARK: RGB = [20, 60, 44]
 const BOW: RGB = [204, 44, 58]
 const BOW_DARK: RGB = [140, 26, 40]
 // The dock, out from the near bank, and the lantern on its far post.
-const DOCK = { x0: 38, x1: 58, y: 98 }
+// The whole lake sits this many cells left of its first place.
+const LAKE_SHIFT = -6
+const DOCK = { x0: 38 + LAKE_SHIFT, x1: 58 + LAKE_SHIFT, y: 98 }
 const LANTERN: [number, number] = [DOCK.x0, DOCK.y - 12]
 
 const FIELD: RGB = [186, 198, 232]
 const FIELD_FAR: RGB = [160, 176, 216]
 // The near bank, where the snow we stand on meets the water.
 const bankTop = (x: number) => GROUND - 2 + Math.round(1.2 * Math.sin(x * 0.07 + 1) + 0.8 * Math.sin(x * 0.19 + 2))
-// A snowy point reaching in from the right: the first column of snow at row y.
-const pointX = (y: number) => {
-  const t = (y - SHORE) / (GROUND - SHORE)
-  // A low spit tapering to a point, then the shore curving round toward us.
-  const spit = Math.max(0, 1 - Math.abs(y - 92.5) / 4.5) ** 1.7
-  return Math.round(122 - 26 * spit - 90 * Math.max(0, t - 0.55) ** 1.5 + 1.2 * Math.sin(y * 1.1))
-}
-// The left shore, swinging in toward us: the last column of snow at row y.
-const leftX = (y: number) => Math.round(6 + 30 * ((y - SHORE) / (GROUND - SHORE)) ** 1.6 + 1.2 * Math.sin(y * 0.9 + 1))
+// The lake: an oval cut off by the far shore, widest at the back and closing
+// in toward us, its edges a little uneven. Well short of the fir, leaving open
+// snow behind the chat.
+const LAKE_CX = 43 + LAKE_SHIFT
+const LAKE_A = 37
+const LAKE_CY = SHORE - 2
+const LAKE_B = GROUND - LAKE_CY + 1
+const lakeHalf = (y: number) => LAKE_A * Math.sqrt(Math.max(0, 1 - ((y - LAKE_CY) / LAKE_B) ** 2))
+// The first column of snow on the right at row y.
+const pointX = (y: number) => Math.round(LAKE_CX + lakeHalf(y) + 1.2 * Math.sin(y * 1.1))
+// The last column of snow on the left at row y.
+const leftX = (y: number) => Math.round(LAKE_CX - lakeHalf(y) + 1.2 * Math.sin(y * 0.9 + 1))
 const isWater = (x: number, y: number) => y > SHORE && y < bankTop(x) && x < pointX(y) && x > leftX(y)
 const WATER_MID = (SHORE + GROUND) / 2
 // The sky's colour at row y, as the backdrop gradient paints it.
@@ -428,13 +433,14 @@ function stillScene(): {
     for (let x = mx - mr; x <= mx + mr; x += 1)
       if (Math.hypot(x - mx, y - my) <= mr + 0.3 && Math.hypot(x - (mx + mr * 0.5), y - (my - mr * 0.3)) > mr * 0.9) moonPx.put(x, y, MOON)
 
-  // One tall massif just right of the moon, lesser peaks around it, and a
+  // One tall massif just right of the moon (moved a little left, off the
+  // middle of the chat), lesser peaks around it, and a
   // lower, nearer range in front.
   // Every peak stands at nine tenths of its first height above the far shore,
   // its slopes eased to match so the ranges keep their width.
   const lower = (peaks: Peak[]) => peaks.map(k => ({ c: k.c, y: Math.round(SHORE - (SHORE - k.y) * MOUNTAIN_SCALE), l: k.l * MOUNTAIN_SCALE, r: k.r * MOUNTAIN_SCALE }))
-  const back = range(lower([{ c: 18, y: 52, l: 0.8, r: 0.85 }, { c: 80, y: 27, l: 0.95, r: 0.85 }, { c: 142, y: 41, l: 0.85, r: 0.8 }, { c: 198, y: 48, l: 0.8, r: 0.8 }, { c: -22, y: 44, l: 0.85, r: 0.8 }, { c: 236, y: 40, l: 0.8, r: 0.85 }]), 1.3)
-  const front = range(lower([{ c: 24, y: 60, l: 0.9, r: 0.95 }, { c: 52, y: 58, l: 0.95, r: 0.9 }, { c: 110, y: 60, l: 0.9, r: 0.95 }, { c: 164, y: 55, l: 0.9, r: 0.9 }, { c: -12, y: 62, l: 0.9, r: 0.9 }, { c: 212, y: 58, l: 0.95, r: 0.9 }, { c: 242, y: 62, l: 0.9, r: 0.9 }]), 4.2)
+  const back = range(lower([{ c: 18, y: 52, l: 0.8, r: 0.85 }, { c: 62, y: 27, l: 0.95, r: 0.85 }, { c: 142, y: 41, l: 0.85, r: 0.8 }, { c: 198, y: 48, l: 0.8, r: 0.8 }, { c: -22, y: 44, l: 0.85, r: 0.8 }, { c: 236, y: 40, l: 0.8, r: 0.85 }]), 1.3)
+  const front = range(lower([{ c: 24, y: 60, l: 0.9, r: 0.95 }, { c: 52, y: 58, l: 0.95, r: 0.9 }, { c: 110, y: 55, l: 0.9, r: 0.95 }, { c: 164, y: 55, l: 0.9, r: 0.9 }, { c: -12, y: 62, l: 0.9, r: 0.9 }, { c: 212, y: 58, l: 0.95, r: 0.9 }, { c: 242, y: 62, l: 0.9, r: 0.9 }]), 4.2)
   paintRange(mount, back, 1.3, 0.55, { snow: SNOW_FAR, snowShade: SNOW_FAR_SHADE, rock: ROCK_FAR, rockShade: ROCK_FAR_SHADE })
   paintRange(mount, front, 4.2, 0.32, { snow: SNOW_LIT, snowShade: SNOW_SHADE, rock: ROCK, rockShade: ROCK_SHADE })
 
@@ -854,7 +860,7 @@ function snowLayer(layer: SnowLayer, elapsed: number, seed: number, weather: Wea
 
 // ---------------------------------------------------------------- the tree story
 
-function story(elapsed: number): { spill: string; deco: string; person: string; css: string } {
+function story(elapsed: number): { spill: string; deco: string; person: string; prints: string; css: string } {
   const live = elapsed < STORY
   const delay = `animation-delay:${n(-elapsed)}s`
   const steps = Math.floor((GROUND - LADDER_TOP) / RUNG)
@@ -862,12 +868,36 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
   // On the ladder, the climber's left edge follows its slant.
   const on = (feet: number) => at(Math.round(ladderX(feet) - 2), feet)
 
-  // Where the climber stands, second by second.
-  const path: [number, string][] = [[0, at(OFF_X, GROUND)], [0.8, at(OFF_X, GROUND)], [2, on(GROUND)]]
+  // Where Santa stands, second by second: out of the door and along the walk,
+  // up the ladder and down, and back home.
+  const walk = (k: number) => {
+    const [x, y] = walkPoint(k / LEGS)
+    return `${at(Math.round(x - 2), Math.round(y) + 1)};animation-timing-function:linear`
+  }
+  const legAt = ([a, b]: [number, number], k: number) => a + ((b - a) * k) / LEGS
+  const path: [number, string][] = [[0, walk(0)]]
+  for (let k = 0; k <= LEGS; k += 1) path.push([legAt(WALK_OUT, k), walk(k)])
   for (let i = 1; i <= steps; i += 1) path.push([2 + (i / steps) * 6, on(GROUND - i * RUNG)])
   path.push([8, on(LADDER_TOP)], [16, on(LADDER_TOP)])
   for (let i = 1; i <= steps; i += 1) path.push([16 + (i / steps) * 5, on(Math.min(GROUND, LADDER_TOP + i * RUNG))])
-  path.push([21, on(GROUND)], [22.2, at(OFF_X, GROUND)], [STORY, at(OFF_X, GROUND)])
+  for (let k = LEGS; k >= 0; k -= 1) path.push([legAt(WALK_HOME, LEGS - k), walk(k)])
+  path.push([STORY, walk(0)])
+
+  // His footprints, leg by leg, each leg showing as he finishes it; they all
+  // go with him at the end.
+  const legs = Array.from({ length: LEGS }, () => new Pixels())
+  for (let t = 0; t <= 1; t += 0.01) {
+    const [x, y] = walkPoint(t)
+    const leg = legs[Math.min(LEGS - 1, Math.floor(t * LEGS))]!
+    for (let dx = -1; dx <= 1; dx += 1) if (h01(Math.round(x + dx), Math.round(y), 43) < 0.7) leg.put(Math.round(x + dx), Math.round(y), 'tp0')
+  }
+  for (let s = 0; s <= 24; s += 1) {
+    const t = s / 24
+    const [x, y] = walkPoint(t)
+    legs[Math.min(LEGS - 1, Math.floor(t * LEGS))]!.put(Math.round(x + (s % 2 ? -0.7 : 0.7)), Math.round(y), 'tp1')
+  }
+  const prints = legs.map((leg, k) => `<g class="tr${k}">${leg.svg()}</g>`).join('')
+  const trod = legs.map((_, k) => frames(`tr${k}`, [[0, 'opacity:0'], [legAt(WALK_OUT, k + 1) - 0.01, 'opacity:0'], [legAt(WALK_OUT, k + 1), 'opacity:1'], [CAST_OUT, 'opacity:1'], [STORY, 'opacity:0']])).join('')
 
   // Which pose shows: alternate feet on each rung.
   const climbA: [number, number][] = []
@@ -893,6 +923,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
     frames('flare', [[0, 'opacity:0;transform:scale(1)'], [9.3, 'opacity:0;transform:scale(1)'], [9.35, 'opacity:1;transform:scale(2.6)'], [10.5, 'opacity:1;transform:scale(1)'], [STORY, 'opacity:1;transform:scale(1)']]) +
     frames('spill', [[0, 'opacity:0'], [9.8, 'opacity:0'], [14.3, 'opacity:1'], [STORY, 'opacity:1']]) +
     frames('cast', [[0, 'opacity:0'], [CAST_IN, 'opacity:1'], [CAST_OUT, 'opacity:1'], [STORY, 'opacity:0']]) +
+    trod +
     (live
       ? `.who{animation:who ${STORY}s ease-in-out both;${delay}}` +
         ['p-stand', 'p-a', 'p-b', 'p-reach', 'carry'].map(k => `.${k}{animation:${k} ${STORY}s linear both;${delay}}`).join('') +
@@ -901,11 +932,12 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
         `.spill{animation:spill ${STORY}s linear both;${delay}}` +
         `.cast{animation:cast ${STORY}s linear both;${delay}}` +
         GIFTS.map((_, i) => `.gift${i}{animation:gift${i} ${STORY}s ease-in both;${delay}}`).join('') +
+        legs.map((_, k) => `.tr${k}{animation:tr${k} ${STORY}s linear both;${delay}}`).join('') +
         `.bulb{animation:bulb-on .35s linear both}`
       : '') +
     `.who{transform:translate(${n(OFF_X * G)}px,${n((GROUND - 8) * G)}px)}.p-a,.p-b,.p-reach,.carry{opacity:0}` +
-    // Between stories nobody is there: no Santa, ladder or presents.
-    `.cast,${GIFTS.map((_, i) => `.gift${i}`).join(',')}{opacity:0}`
+    // Between stories nobody is there: no Santa, ladder, presents or footprints.
+    `.cast,${GIFTS.map((_, i) => `.gift${i}`).join(',')},${legs.map((_, k) => `.tr${k}`).join(',')}{opacity:0}`
 
   const lights = bulbs()
     .map(b => {
@@ -938,10 +970,12 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
     `<g class="carry"><circle cx="${4.5 * G}" cy="${3.5 * G}" r="${2 * G}" fill="url(#gold)"/><rect x="${4 * G}" y="${3 * G}" width="${G}" height="${G}" fill="${rgb(GOLD)}"/></g>` +
     `</g>`
 
-  return { spill, deco, person, css }
+  return { spill, deco, person, prints, css }
 }
 
 // ---------------------------------------------------------------- sleigh
+
+const landPct = (t: number) => `${n((clamp(t, 0, SLEIGH_SECONDS) / SLEIGH_SECONDS) * 100)}%`
 
 function sleigh(age: number): string {
   const y = 37
@@ -963,7 +997,8 @@ function sleigh(age: number): string {
   return (
     `<g class="fly" style="animation-delay:${n(-age)}s"><g transform="translate(0 ${y * G})"><g class="drift">` +
     trail + reins + silhouette(SLEIGH, { r: SANTA, g: [60, 120, 80] }) + deer +
-    `</g></g></g>`
+    `</g></g></g>` +
+    `<g class="land" style="animation-delay:${n(-age)}s">${parkedSleigh()}</g>`
   )
 }
 
@@ -977,10 +1012,192 @@ export type SceneState = {
   sky?: 'auto' | 'day' | 'night' // as the window is (auto), or always day or night; absent, auto
 }
 
+// ---------------------------------------------------------------- the cabin
+// A small log cabin just left of the fir, both clear of the chat in the
+// middle, so the tree stands in a Lapland village rather than alone in a
+// field: a steep gable roof under thick snow with a string of lights along its
+// edges, lit windows, a door with a wreath, smoke from the chimney, and a
+// trodden path from its door to the tree. Drawn in front of the daylight wash,
+// like the tree.
+
+const HUT_MID = 9 // half its width: the gable's peak and the door's middle
+const HUT_W0 = HUT_MID + 2 // the first row of wall, under the eave
+const HUT_X = CX - 33 // its left wall: back and to the left of the tree
+const HUT_Y = GROUND - 10 // the row its walls stand on: well behind the tree, for depth
+const HUT_TOP = HUT_Y - HUT_W0 - 6
+const HUT_SNOW: RGB = [228, 234, 250]
+const HUT_SNOW_SHADE: RGB = [176, 190, 226]
+const HUT_STONE: RGB = [70, 64, 76]
+const HUT_STONE_DARK: RGB = [44, 40, 52]
+const HUT_FRAME: RGB = [52, 36, 34]
+const HUT_WINDOW: RGB = [255, 206, 120]
+const HUT_WINDOW_LIT: RGB = [255, 236, 184]
+const HUT_DOOR: RGB = [112, 70, 46]
+const HUT_DOOR_DARK: RGB = [78, 50, 38]
+const WREATH: RGB = [40, 110, 64]
+// Santa's walk: from the cabin door down to the ladder's foot, bending a
+// little toward us on the way. A point is where his boots touch the snow.
+const DOOR_X = Math.round(HUT_X) + HUT_MID + 0.5
+const WALK_BEND: [number, number] = [CX - 20, GROUND + 2]
+const walkPoint = (t: number): [number, number] => {
+  const [x0, y0, x2, y2] = [DOOR_X, HUT_Y + 1, ladderX(GROUND), GROUND - 1]
+  const [x1, y1] = WALK_BEND
+  return [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2]
+}
+// When he sets out and reaches the ladder; when he leaves it and is home.
+const WALK_OUT: [number, number] = [0.4, 2]
+const WALK_HOME: [number, number] = [21, 22.6]
+// The walk in this many legs: his footprints show leg by leg behind him.
+const LEGS = 8
+
+function cabin(elapsed: number): string {
+  const hx = Math.round(HUT_X)
+  const m = HUT_MID
+  const w0 = HUT_W0
+  // Cells by [column, row] from the cabin's top left; later ones win.
+  const grid = new Map<string, RGB>()
+  const at = (c: number, r: number, color: RGB) => grid.set(`${c},${r}`, color)
+  const box = (c0: number, r0: number, c1: number, r1: number, inner: RGB) => {
+    for (let r = r0; r <= r1; r += 1) for (let c = c0; c <= c1; c += 1) at(c, r, r === r0 || r === r1 || c === c0 || c === c1 ? HUT_FRAME : inner)
+  }
+  const bulbs: [number, number][] = []
+
+  // The chimney, standing behind the right slope, its cap in snow.
+  at(m + 4, 1, HUT_SNOW); at(m + 5, 1, HUT_SNOW)
+  for (let r = 2; r <= 5; r += 1) (at(m + 4, r, HUT_STONE), at(m + 5, r, HUT_STONE_DARK))
+
+  // The gable: snow thick along both slopes, the lights just under it, planks
+  // inside, and a small lit window up in it.
+  for (let r = 0; r <= m + 1; r += 1) {
+    const l = m - r
+    const rr = m + r
+    for (let c = l; c <= rr; c += 1) {
+      const d = Math.min(c - l, rr - c)
+      if (r < 2 || d === 0) at(c, r, HUT_SNOW)
+      else if (d === 1) at(c, r, HUT_SNOW_SHADE)
+      else if (d === 2) {
+        at(c, r, WOOD_DEEP)
+        if (r % 2 === 0) bulbs.push([c, r])
+      } else at(c, r, r % 3 === 0 ? WOOD_DARK : WOOD)
+    }
+  }
+  box(m - 1, m - 3, m + 1, m - 1, HUT_WINDOW)
+
+  // Log walls under the eave: two rows of log, a dark seam, log ends at the
+  // corners.
+  for (let r = w0; r <= w0 + 6; r += 1) {
+    const seam = (r - w0) % 3 === 2
+    for (let c = 0; c <= 2 * m; c += 1) at(c, r, seam ? WOOD_DARK : WOOD)
+    at(-1, r, seam ? WOOD_DARK : WOOD_LIT)
+    at(2 * m + 1, r, seam ? WOOD_DARK : WOOD_LIT)
+  }
+  // A lit window either side of the door, snow on their sills.
+  for (const c0 of [1, 2 * m - 4]) {
+    box(c0, w0 + 1, c0 + 3, w0 + 4, HUT_WINDOW)
+    at(c0 + 1, w0 + 2, HUT_WINDOW_LIT)
+    for (let c = c0; c <= c0 + 3; c += 1) at(c, w0 + 5, HUT_SNOW)
+  }
+  // The door in its frame, a wreath with a red bow on it.
+  for (let r = w0; r <= w0 + 6; r += 1) for (let c = m - 2; c <= m + 2; c += 1)
+    at(c, r, r === w0 || c === m - 2 || c === m + 2 ? HUT_FRAME : c === m - 1 ? HUT_DOOR_DARK : HUT_DOOR)
+  for (const c of [-1, 0, 1]) at(m + c, w0 + 2, WREATH)
+  at(m - 1, w0 + 3, WREATH); at(m, w0 + 3, RED); at(m + 1, w0 + 3, WREATH)
+  // Snow drifted against the corners.
+  const base = w0 + 6
+  for (const [c, r] of [[-2, 0], [-1, 0], [0, 0], [1, 0], [-1, -1], [0, -1], [2 * m - 1, 0], [2 * m, 0], [2 * m + 1, 0], [2 * m + 2, 0], [2 * m, -1], [2 * m + 1, -1]] as [number, number][])
+    at(c, base + r, HUT_SNOW)
+
+  const px = new Pixels()
+
+  for (const [key, color] of grid) {
+    const [c, r] = key.split(',').map(Number) as [number, number]
+    px.put(hx + c, HUT_TOP + r, color)
+  }
+
+  // A glow on the snow under the windows and the door.
+  let svg = `<ellipse cx="${n(DOOR_X * G)}" cy="${n((HUT_Y + 1.5) * G)}" rx="${13 * G}" ry="${2.5 * G}" fill="url(#warm)" shape-rendering="auto"/>`
+  svg += px.svg()
+
+  // The string of lights along the gable's edges.
+  const lights = new Pixels()
+  bulbs.forEach(([c, r], i) => lights.put(hx + c, HUT_TOP + r, BULBS[i % BULBS.length]!))
+  svg += `<g class="twinkle" style="animation-duration:2.8s;animation-delay:${phase(0, 5.6, elapsed)}s">${lights.svg()}</g>`
+
+  // Smoke from the chimney: a few puffs rising and drifting off.
+  const sx = (hx + m + 4) * G
+  const sy = (HUT_TOP - 1) * G
+  for (let i = 0; i < 3; i += 1)
+    svg += `<rect class="smoke" style="animation-delay:${phase(i * 2.4, 7.2, elapsed)}s" x="${sx}" y="${sy}" width="${2 * G}" height="${2 * G}"/>`
+
+  return `<g class="hut">${svg}</g>`
+}
+
+// ---------------------------------------------------------------- the parked sleigh
+// After the sleigh crosses the sky it lands at the left, clear of the chat in
+// the middle: a reindeer harnessed to a red sleigh loaded with presents.
+
+// Drawn facing right, then turned to face left: the reindeer leads, off toward
+// the scene's left edge, the sleigh behind it.
+const PARK_X = 3
+const PARK_FEET = 112
+const flip = (rows: string[]) => rows.map(r => [...r].reverse().join(''))
+const REINDEER = flip([
+  '.........a...a',
+  '........aa..aa',
+  '.........a.aa.',
+  '..........aa..',
+  '..........hhh.',
+  '..........hhhk',
+  '.........wwh..',
+  '.........ww...',
+  '.hhhhhhhhwwe..',
+  'whhhhhhhhhwo..',
+  '.hhhhhhhhhh...',
+  '.HHhhhhhhHH...',
+  '.H.H....H.H...',
+  '.H.H....H.H...',
+  '.k.k....k.k...',
+])
+const PARKED_SLEIGH = flip([
+  '..GGgcc......',
+  '..GoGcc......',
+  'R.GoGcc......',
+  'RRRRRRRRRR.R.',
+  'RRRRRRRRRRRR.',
+  '.DDDDDDDDDD..',
+  '..o.....o....',
+  'ooooooooooooo',
+])
+const PARK_COLORS: Record<string, RGB> = {
+  a: [214, 186, 140], h: [140, 104, 76], H: [96, 68, 50], w: [232, 228, 220], k: [44, 36, 34], e: [190, 40, 48],
+  R: [186, 36, 48], D: [120, 22, 34], o: GOLD, G: [40, 132, 86], g: [24, 86, 58], c: [96, 140, 220],
+}
+
+function parkedSleigh(): string {
+  const rx = PARK_X
+  const ry = PARK_FEET - REINDEER.length + 1
+  const sx = rx + REINDEER[0]!.length + 3
+  const sy = PARK_FEET - PARKED_SLEIGH.length + 1
+  // The traces from the harness back to the sleigh's front.
+  const traces = new Pixels()
+  for (let x = rx + 3; x <= sx; x += 1) traces.put(x, ry + 9, [70, 44, 36])
+  return (
+    `<ellipse cx="${n((PARK_X + 16) * G)}" cy="${n((PARK_FEET + 0.8) * G)}" rx="${17 * G}" ry="${1.6 * G}" fill="rgb(60,72,124)" opacity=".18" shape-rendering="auto"/>` +
+    traces.svg() +
+    sprite(PARKED_SLEIGH, PARK_COLORS, sx, sy) +
+    sprite(REINDEER, PARK_COLORS, rx, ry)
+  )
+}
+
 const STILL = stillScene()
 const ORNAMENTS = ornaments()
 const STARS = starField()
-export const SLEIGH_SECONDS = 20
+// The sleigh's visit: it crosses the sky, and a little later it has landed on
+// the snow at the left; it waits there, then takes off out to the left.
+const FLY_SECONDS = 20
+const LAND_AT = 23 // when it is there on the snow
+const TAKE_OFF = 35
+export const SLEIGH_SECONDS = 38
 
 export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 'normal', sky = 'auto' }: SceneState): string {
   const weather = snow === 'off' ? undefined : WEATHER[snow]
@@ -1002,6 +1219,9 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `.sh0{animation:flip-a 1.4s step-end infinite}.sh1{animation:flip-b 1.4s step-end infinite}` +
     `.rp0{animation:flip-a 3.2s step-end infinite}.rp1{animation:flip-b 3.2s step-end infinite}` +
     `.star{fill:${rgb(STAR)}}.snow{fill:${rgb(FLAKE)}}.spark{fill:${rgb(GOLD)}}` +
+    // The cabin's path, a shade of the snow it crosses, and its chimney smoke.
+    `.tp0{fill:rgb(70,84,136);opacity:.22}.tp1{fill:rgb(52,62,112);opacity:.55}` +
+    `.smoke{fill:rgb(206,214,234);opacity:.35;animation:smoke 7.2s linear infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,0)}15%{opacity:.45}100%{opacity:0;transform:translate(${3 * G}px,${-12 * G}px)}}` +
     // Night in a dark window; a pale winter day in a light one: the sky clears,
     // the moon and stars go, and daylight washes the far shore and the water.
     `.day{display:none}` +
@@ -1015,7 +1235,9 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `.fall{animation:fall linear infinite}.sway{animation:ease-in-out infinite alternate}.sw1{animation-name:sw1}.sw2{animation-name:sw2}.sw3{animation-name:sw3}` +
     `.twinkle{animation:twinkle ease-in-out infinite alternate}` +
     `.flip-a{animation:flip-a .8s step-end infinite}.flip-b{animation:flip-b .8s step-end infinite}.fast{animation-duration:.29s}` +
-    `.fly{animation:fly ${SLEIGH_SECONDS}s linear both}.drift{animation:drift 3.9s ease-in-out infinite alternate}.gallop{animation:gallop .29s ease-in-out infinite alternate}` +
+    `.fly{animation:fly ${FLY_SECONDS}s linear both}.land{opacity:0;animation:land ${SLEIGH_SECONDS}s linear both}`+
+    `@keyframes land{0%,${landPct(LAND_AT - 0.01)}{opacity:0;transform:translate(0,${-2 * G}px)}${landPct(LAND_AT + 0.8)}{opacity:1;transform:translate(0,0)}${landPct(TAKE_OFF)}{opacity:1;transform:translate(0,0);animation-timing-function:ease-in}${landPct(SLEIGH_SECONDS - 0.4)}{opacity:1}100%{opacity:0;transform:translate(${-32 * G}px,${-26 * G}px)}}` +
+    `.drift{animation:drift 3.9s ease-in-out infinite alternate}.gallop{animation:gallop .29s ease-in-out infinite alternate}` +
     `.spark{animation:tw .5s ease-in-out infinite alternate}` +
     `@keyframes tw{from{opacity:.3}to{opacity:1}}@keyframes twinkle{from{opacity:1}to{opacity:.55}}` +
     
@@ -1028,7 +1250,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `@keyframes gallop{from{transform:translate(0,${-0.7 * G}px)}to{transform:translate(0,${0.7 * G}px)}}` +
     tale.css +
     settle.css +
-    `@media (prefers-reduced-motion: reduce){*{animation:none!important}.flip-b,.fly{display:none}}`
+    `@media (prefers-reduced-motion: reduce){*{animation:none!important}.flip-b,.fly,.land{display:none}}`
 
   const defs =
     `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${skyStops}</linearGradient>` +
@@ -1065,6 +1287,8 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `<rect class="day" x="${X0 * G}" width="${SPAN * G}" height="${H}"/>` +
     flakes(0, 101) +
     (sleighAge !== undefined && sleighAge < SLEIGH_SECONDS ? sleigh(sleighAge) : '') +
+    cabin(elapsed) +
+    tale.prints +
     tale.spill +
     `<g class="shake">${STILL.tree}${ORNAMENTS}${settle.svg}${tale.deco}</g>` +
     `<g class="cast">${STILL.ladder}${tale.person}</g>` +
