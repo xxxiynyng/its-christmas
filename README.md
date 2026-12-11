@@ -1,122 +1,124 @@
-# 🎄 It's Christmas — Claude Code 크리스마스 테마
+# 🎄 It's Christmas — a Christmas theme for Claude Code
 
-Claude Code 대화 뒤로 눈 내리는 겨울 풍경을 깔아 주는 테마예요. 데스크톱 앱에서는 픽셀아트 설산과 호수, 통나무집과 크리스마스 트리가 배경이 되고, 터미널에서는 화면 뒤로 눈이 내려요.
+**English** · [한국어](README.ko.md)
 
-![눈 내리는 밤, 산타가 사다리를 타고 트리에 별을 다는 장면](docs/scene-night-santa.png)
+A snowy winter scene behind your Claude Code conversation. In the desktop app, pixel-art snowy peaks, a lake, a log cabin and a Christmas tree make the backdrop; in the terminal, snow falls behind the screen.
 
-> [ITlearning/claude-code-let-it-snow](https://github.com/ITlearning/claude-code-let-it-snow)(MIT)를 바탕으로 고친 버전이에요.
+![A snowy night: Santa climbs a ladder to set the star on the tree](docs/scene-night-santa.png)
 
-## 원본에서 달라진 점
+> A modified version of [ITlearning/claude-code-let-it-snow](https://github.com/ITlearning/claude-code-let-it-snow) (MIT).
 
-- **산타 이야기**: 2분쯤마다 산타가 통나무집에서 걸어 나와 사다리를 타고 트리 꼭대기에 별을 다시 달고, 선물을 두고 가요. 걸어간 자리에는 발자국이 남아요. 트리 불이 켜지면 산타는 집으로 돌아가고, 산타와 사다리, 선물, 발자국이 사라져 불 켜진 트리만 남아요.
-- **썰매**: 3분쯤마다 산타 썰매와 순록이 달 옆을 지나가요. 10초 뒤 순록이 썰매를 끌고 왼쪽 눈밭으로 달려 들어와 잠시 쉬었다가, 점점 빨라지며 오른쪽 하늘로 살짝 떠올라 떠나요.
-- **풍경**: 설산, 깊은 숲, 장식한 선착장이 있는 작은 호수, 오른쪽의 통나무집과 큰 트리. 통나무집은 창에 불이 켜져 있고, 지붕 끝에 전구가 반짝이고, 굴뚝에서 연기가 피어올라요. 대화창 뒤는 글자가 잘 보이도록 눈밭으로 비워 두었어요.
-- **눈**: 원본보다 천천히 내려요. 단계는 끔 · 조금(light) · 보통(normal) 세 가지예요.
-- **밤 · 낮**: 기본은 창이 어두우면 밤, 밝으면 흐린 겨울 낮이에요. 명령어로 하나에 고정할 수도 있어요.
-- **대화 뒤 유리**: 픽셀아트가 뿌옇게 보이지 않도록 흐림 없이 옅은 흰빛만 깔았어요.
+## What's different from the original
 
-| 밤에 지나가는 썰매 | 흐린 겨울 낮 |
+- **Santa's visit**: about every 2 minutes Santa walks out of the log cabin, climbs a ladder and sets the star back on top of the tree, leaving presents behind. His footprints stay in the snow. Once the tree lights up he walks home, and Santa, the ladder, the presents and the footprints fade away, leaving only the lit tree.
+- **Sleigh**: about every 3 minutes Santa's sleigh and reindeer fly past the moon. 10 seconds later a reindeer pulls a sleigh in along the snow on the left, rests a while, then speeds up and lifts gently into the sky to the right.
+- **Scenery**: snowy peaks, a deep forest, a small lake with a decorated dock, and on the right a log cabin and a big tree. The cabin's windows are lit, lights twinkle along its roof, and smoke curls up from the chimney. The snowfield behind the conversation is left empty so the text stays easy to read.
+- **Snow**: falls more slowly than in the original. There are three levels: off, light and normal.
+- **Night and day**: by default a dark window gets night and a light window gets an overcast winter day. A command can pin either one.
+- **Glass behind the conversation**: a thin pale tint with no blur, so the pixel art stays crisp.
+
+| The sleigh at night | An overcast winter day |
 | --- | --- |
-| ![달 옆을 지나가는 산타 썰매](docs/scene-night-sleigh.png) | ![낮 장면](docs/scene-day.png) |
+| ![Santa's sleigh passing the moon](docs/scene-night-sleigh.png) | ![The day scene](docs/scene-day.png) |
 
-*위 그림은 배경 장면만 따로 그린 것이에요. 실제 앱에서는 이 위에 대화창이 올라가요.*
+*These pictures show the backdrop on its own. In the app, the conversation sits on top of it.*
 
-## 트리
+## The tree
 
-화면 오른쪽, 통나무집 앞에 서 있는 큰 전나무예요. 네 층으로 갈라진 가지 끝에는 눈이 얹혀 있고, 맨 아래 가지 밑으로 줄기가 보여요.
+A big fir in front of the log cabin, on the right of the scene. Snow rests on the tips of its four tiers of branches, and the trunk shows below the lowest ones.
 
-- **장식**: 빨간 방울 13개와 금색 방울 5개가 달려 있고, 꼭대기 별 바로 아래에 빨간 리본이 있어요.
-- **불빛**: 위에서부터 다섯 줄로 감은 전구가 따뜻한 금빛으로 하나씩 제각각 반짝여요.
-- **꼭대기 별**: 산타가 사다리를 타고 올라가 달아 줘요. 단 뒤로는 은은한 빛무리와 짧은 빛줄기가 천천히 숨 쉬듯 빛나요.
+- **Decorations**: 13 red baubles and 5 gold ones, with a red bow just below the star.
+- **Lights**: five strings wound from the top down, each bulb twinkling warm gold on its own.
+- **Star**: Santa climbs the ladder and sets it on top. After that it glows softly, a faint halo and short rays that slowly breathe.
 
-### 산타가 별을 다는 이야기 (약 23초)
+### Santa sets the star (about 23 s)
 
-세션을 시작할 때, 그 뒤로는 2분쯤마다, 그리고 `/snow tree`를 입력하면 바로 시작해요.
+It starts when the session starts, then about every 2 minutes, and right away when you type `/snow tree`.
 
-| 시점 | 일어나는 일 |
+| When | What happens |
 | --- | --- |
-| 0 ~ 2초 | 산타가 통나무집 문에서 나와 트리 옆 사다리까지 걸어가요. 걸은 자리에 발자국이 생기고, 트리 아래로 선물 상자 4개가 하나씩 떨어져요. |
-| 2 ~ 8초 | 산타가 별을 들고 한 칸씩 사다리를 올라가요. |
-| 약 9초 | 별을 꼭대기에 달면 별이 한 번 크게 반짝이고, 그 뒤로 은은하게 빛나요. |
-| 10 ~ 14초 | 전구가 위에서부터 아래로 차례로 켜지고, 트리 밑 눈밭에 따뜻한 불빛이 번져요. |
-| 16 ~ 21초 | 산타가 사다리를 한 칸씩 내려와요. |
-| 21 ~ 23초 | 산타가 발자국을 따라 집으로 걸어가요. 산타, 사다리, 선물, 발자국이 흐려지며 사라지고, 불 켜진 트리만 남아요. |
+| 0–2 s | Santa steps out of the cabin door and walks to the ladder by the tree, leaving footprints. Four presents drop in under the tree one by one. |
+| 2–8 s | Santa carries the star up the ladder, rung by rung. |
+| About 9 s | He sets the star on top; it flares once, then keeps a soft glow. |
+| 10–14 s | The lights come on from the top down, and warm light spreads over the snow under the tree. |
+| 16–21 s | Santa climbs back down the ladder. |
+| 21–23 s | Santa follows his footprints home. Santa, the ladder, the presents and the footprints fade away, leaving only the lit tree. |
 
-### 가지에 쌓이는 눈 (80초마다 반복)
+### Snow on the branches (every 80 s)
 
-이야기가 끝나면 가지 위에 눈이 네 번에 걸쳐 조금씩 쌓여요. 다 쌓이고 잠시 뒤 트리가 좌우로 몸을 털면 눈이 미끄러져 떨어지며 눈가루가 흩날리고, 다시 처음부터 쌓이기 시작해요.
+After the story, snow builds up on the branches in four steps. Once it's full, the tree gives a little shake, the snow slides off in a puff of powder, and it starts building up again.
 
-밤 · 낮 어느 쪽이든 트리와 불빛은 그대로 보여요. 장면을 다시 그려도 이야기와 반짝임은 멈췄던 자리에서 이어져요.
+The tree and its lights show in both night and day. When the scene is redrawn, the story and the twinkling pick up where they left off.
 
-## 썰매 (약 55초)
+## The sleigh (about 55 s)
 
-세션 중 3분쯤마다, 그리고 `/snow sleigh`를 입력하면 바로 와요.
+It comes about every 3 minutes during a session, and right away when you type `/snow sleigh`.
 
-![눈밭에서 쉬는 순록과 썰매](docs/scene-night-sleigh-rest.png)
+![A reindeer and sleigh resting on the snow](docs/scene-night-sleigh-rest.png)
 
-| 시점 | 일어나는 일 |
+| When | What happens |
 | --- | --- |
-| 0 ~ 20초 | 산타 썰매와 순록 세 마리가 달 옆 하늘을 왼쪽에서 오른쪽으로 지나가요. |
-| 30 ~ 34초 | 순록 한 마리가 선물 실은 썰매를 끌고 왼쪽 화면 밖에서 눈밭으로 달려 들어와 멈춰요. |
-| 34 ~ 45초 | 호숫가 앞 눈밭에서 잠시 쉬어요. |
-| 45 ~ 53초 | 순록이 다시 달리기 시작해 점점 빨라지고, 눈밭을 조금 달린 뒤 10도쯤 비스듬히 떠올라 트리 앞을 지나 오른쪽 화면 밖으로 날아가요. 떠오르면 썰매 뒤로 반짝이 꼬리가 남아요. |
+| 0–20 s | Santa's sleigh and three reindeer cross the sky by the moon, from left to right. |
+| 30–34 s | A reindeer pulls a sleigh loaded with presents in from off the left edge and stops on the snow. |
+| 34–45 s | It rests on the snow in front of the lake. |
+| 45–53 s | The reindeer starts running again, faster and faster, and after a short run lifts off at about 10 degrees, passes in front of the tree and flies out past the right edge. Once it's in the air, a sparkle trail follows the sleigh. |
 
-## 설치
+## Install
 
-Claude Code 터미널 프롬프트에서:
+At the prompt of a Claude Code terminal session:
 
 ```
 /plugin install let-it-snow --marketplace xxxiynyng/its-christmas
 ```
 
-`y`로 마켓플레이스 추가를 승인하고, 설치 범위를 고르면 돼요(첫 번째인 user가 보통이에요).
+Answer `y` to add the marketplace, then pick a scope (user, the first one, is the usual choice).
 
-셸에서:
+From a shell:
 
 ```
 claude plugin install let-it-snow --marketplace xxxiynyng/its-christmas
 ```
 
-데스크톱 앱(`/plugin`이 안 되는 곳)에서는 입력창 옆 **+** → **Plugins** → **Add marketplace**에 `xxxiynyng/its-christmas`를 넣고 **Add plugin**을 누르세요.
+In the desktop app, where `/plugin` doesn't run: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `xxxiynyng/its-christmas`, then **Add plugin**.
 
-원본 let-it-snow가 이미 설치돼 있다면 먼저 지우고 설치하세요. 플러그인 이름이 같아요.
+If the original let-it-snow is already installed, remove it first. Both plugins have the same name.
 
-## 조작법
+## Commands
 
-| 명령어 | 하는 일 |
+| Command | What it does |
 | --- | --- |
-| `/snow` | 눈 켜기 · 끄기 (마지막 단계를 기억해요) |
-| `/snow light` | 눈 조금 |
-| `/snow normal` | 보통 눈 (기본) |
-| `/snow more` / `/snow less` | 한 단계 더 / 덜 |
-| `/snow off` | 눈 끄기 |
-| `/snow tree` | 지금 바로 산타가 와서 별을 달아요 (약 23초) |
-| `/snow sleigh` | 지금 바로 썰매가 달 옆을 지나간 뒤 왼쪽에서 달려와 쉬었다가 오른쪽 하늘로 떠나요 (약 55초) |
-| `/snow night` | 창 설정과 상관없이 눈 오는 밤 |
-| `/snow day` | 창 설정과 상관없이 흐린 겨울 낮 |
-| `/snow auto` | 어두운 창은 밤, 밝은 창은 낮 (기본) |
-| `/snow help` | 명령어 목록 보기 |
+| `/snow` | Snow on or off (it remembers your last level) |
+| `/snow light` | Light snow |
+| `/snow normal` | Normal snow (default) |
+| `/snow more` / `/snow less` | One level up or down |
+| `/snow off` | Stop the snow |
+| `/snow tree` | Santa comes and sets the star right now (about 23 s) |
+| `/snow sleigh` | The sleigh flies past the moon right now, then runs in on the left, rests, and leaves into the sky to the right (about 55 s) |
+| `/snow night` | A snowy night, whatever the window's setting |
+| `/snow day` | An overcast winter day, whatever the window's setting |
+| `/snow auto` | Night in a dark window, day in a light one (default) |
+| `/snow help` | List the commands |
 
-눈 단계와 밤 · 낮 설정은 다음 세션에도 이어져요.
+Your snow level and night or day setting carry over to the next session.
 
-## 터미널
+## Terminal
 
-Claude Code의 전체 화면 레이아웃에서는 창 전체 뒤로 눈이 내려요. 글자를 가리지는 않아요.
+In Claude Code's fullscreen layout, snow falls behind the whole window. It never covers text.
 
-![터미널 전체 화면에 내리는 눈](docs/terminal-fullscreen.gif)
+![Snow across the fullscreen terminal](docs/terminal-fullscreen.gif)
 
-예전 방식의 기본 화면에서는 프롬프트 바로 위 몇 줄에만 내려요.
+On the classic main screen, it falls only in a few rows just above the prompt.
 
-![기본 화면의 프롬프트 위에 내리는 눈](docs/terminal-main-screen.png)
+![Snow above the prompt on the main screen](docs/terminal-main-screen.png)
 
-전체 화면으로 바꾸려면 `/tui fullscreen`, 되돌리려면 `/tui default`를 입력하세요. 이 테마가 설정을 대신 바꾸지는 않아요.
+To switch to the fullscreen layout, type `/tui fullscreen`; `/tui default` switches back. This theme never changes the setting for you.
 
-## 소리
+## Sound
 
-세션 제목 표시줄의 스피커 버튼을 누르면 소리가 나요. 잔잔한 바람, 가끔 먼 썰매 방울 소리, 메시지를 보내거나 Claude가 답을 마칠 때 작은 종소리가 나요.
+Press the speaker button in the session's title bar to turn the sound on: a soft wind, now and then distant sleigh bells, and a small chime when you send a message or Claude finishes replying.
 
-시스템에서 동작 줄이기를 켜 둔 사람에게는 장면이 멈춘 채로 보이고, 터미널 눈은 꺼져 있어요.
+If you've turned on reduced motion in your system settings, the scene stays still and the terminal snow stays off.
 
-## 라이선스
+## License
 
-MIT. 원작: [ITlearning](https://github.com/ITlearning/claude-code-let-it-snow)
+MIT. Original by [ITlearning](https://github.com/ITlearning/claude-code-let-it-snow)
