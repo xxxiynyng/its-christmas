@@ -208,7 +208,7 @@ const phase = (offset: number, period: number, elapsed: number) => n(-(((offset 
 
 const GROUND = Math.round(PH * 0.84) // 105
 const TREE_H = 36 // smaller than the original 52, to share the right with the cabin
-const CX = 184 // right of the veil's edge (was 170)
+const CX = 185 // right of the veil's edge (was 170)
 const TIP = GROUND - TREE_H
 const HW_MAX = TREE_H * 0.42
 const LADDER_CX = CX - 4.5
