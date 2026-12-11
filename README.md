@@ -15,7 +15,7 @@ A snowy winter scene behind your Claude Code conversation. In the desktop app, p
 - **Scenery**: snowy peaks, a deep forest, a small lake with a decorated dock, and on the right a log cabin and a big tree. The cabin's windows are lit, lights twinkle along its roof, and smoke curls up from the chimney. The snowfield behind the conversation is left empty so the text stays easy to read.
 - **Snow**: falls more slowly than in the original. There are three levels: off, light and normal.
 - **Night and day**: by default a dark window gets night and a light window gets an overcast winter day. A command can pin either one.
-- **Skating, by day only**: in daylight the lake freezes over, and a little girl in a red hooded coat skates on it. She pushes off twice, glides a long way on one skate and slows to a stop, rests and looks around, twirls once and nearly falls once, over and over (about 60 s).
+- **Skating, by day only**: in daylight the lake freezes into pale blue ice, edged with a rim of snow, and a little girl in a red hooded coat skates on it. She pushes off, glides a long way on one skate, rests and looks around, twirls once and nearly falls once, over and over (about 60 s).
 - **Glass behind the conversation**: a thin pale tint with no blur, so the pixel art stays crisp.
 
 | The sleigh at night | An overcast winter day, skating on the frozen lake |
@@ -63,6 +63,23 @@ It comes about every 3 minutes during a session, and right away when you type `/
 | 30–34 s | A reindeer pulls a sleigh loaded with presents in from off the left edge and stops on the snow. |
 | 34–45 s | It rests on the snow in front of the lake. |
 | 45–53 s | The reindeer starts running again, faster and faster, and after a short run lifts off at about 10 degrees, passes in front of the tree and flies out past the right edge. Once it's in the air, a sparkle trail follows the sleigh. |
+
+## Skating on the frozen lake (by day, about 60 s)
+
+Only in the day scene. At night the lake stays open water with the moon on it.
+
+![A girl in a red hooded coat skating on the frozen lake](docs/scene-day-skate.png)
+
+The ice is a deeper blue than the snowfield, with the far bank's shadow along its top and a lip of snow around its near edge, so the lake's shape stays clear. The skater is a little smaller than Santa, and keeps to the left of the dock.
+
+| When | What happens |
+| --- | --- |
+| 0–11 s | She pushes off twice, glides across the ice on one skate, then glides back and stops to rest. |
+| 11–20 s | Another long glide to the left of the lake and a short rest, then a twirl on the spot: front, back, front, back. |
+| 20–34 s | A long glide over to the dock and a rest. On the way back she nearly falls as she stops, then catches her balance. |
+| 34–60 s | Five more glides back and forth across the lake with one rest, ending where she started. Then it all begins again. |
+
+Her skates point the way she's going. With reduced motion on, she stands still on the ice.
 
 ## Install
 
