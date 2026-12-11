@@ -998,8 +998,7 @@ function sleigh(age: number): string {
   return (
     `<g class="fly" style="animation-delay:${n(-age)}s"><g transform="translate(0 ${y * G})"><g class="drift">` +
     trail + reins + silhouette(SLEIGH, { r: SANTA, g: [60, 120, 80] }) + deer +
-    `</g></g></g>` +
-    `<g class="land" style="animation-delay:${n(-age)}s">${parkedSleigh()}</g>`
+    `</g></g></g>`
   )
 }
 
@@ -1137,12 +1136,12 @@ function cabin(elapsed: number): string {
 // After the sleigh crosses the sky it lands at the left, clear of the chat in
 // the middle: a reindeer harnessed to a red sleigh loaded with presents.
 
-// Drawn facing right, then turned to face left: the reindeer leads, off toward
-// the scene's left edge, the sleigh behind it.
-const PARK_X = 3
+// Facing right, the way the sleigh crossed the sky: it runs in along the snow
+// from the left edge, the sleigh at the back, the reindeer in front.
+const PARK_X = 9
 const PARK_FEET = 112
 const flip = (rows: string[]) => rows.map(r => [...r].reverse().join(''))
-const REINDEER = flip([
+const REINDEER = [
   '.........a...a',
   '........aa..aa',
   '.........a.aa.',
@@ -1158,8 +1157,14 @@ const REINDEER = flip([
   '.H.H....H.H...',
   '.H.H....H.H...',
   '.k.k....k.k...',
-])
-const PARKED_SLEIGH = flip([
+]
+// Two galloping leg frames, for the run in.
+const legs = (rows: string[]) => [...REINDEER.slice(0, 12), ...rows]
+const REINDEER_RUN = [
+  legs(['H..H.....H.H..', 'H...H...H...H.', 'k....k..k....k']),
+  legs(['.HH......HH...', '..HH....HH....', '..kk....kk....']),
+]
+const PARKED_SLEIGH = [
   '..GGgcc......',
   '..GoGcc......',
   'R.GoGcc......',
@@ -1168,37 +1173,105 @@ const PARKED_SLEIGH = flip([
   '.DDDDDDDDDD..',
   '..o.....o....',
   'ooooooooooooo',
-])
+]
 const PARK_COLORS: Record<string, RGB> = {
   a: [214, 186, 140], h: [140, 104, 76], H: [96, 68, 50], w: [232, 228, 220], k: [44, 36, 34], e: [190, 40, 48],
   R: [186, 36, 48], D: [120, 22, 34], o: GOLD, G: [40, 132, 86], g: [24, 86, 58], c: [96, 140, 220],
 }
 
-function parkedSleigh(): string {
-  const rx = PARK_X
-  const ry = PARK_FEET - REINDEER.length + 1
-  const sx = rx + REINDEER[0]!.length + 3
+function parkedSleigh(age: number): string {
+  const sx = PARK_X
   const sy = PARK_FEET - PARKED_SLEIGH.length + 1
-  // The traces from the harness back to the sleigh's front.
+  const rx = sx + PARKED_SLEIGH[0]!.length + 3
+  const ry = PARK_FEET - REINDEER.length + 1
+  // The traces from the sleigh's front up to the harness.
   const traces = new Pixels()
-  for (let x = rx + 3; x <= sx; x += 1) traces.put(x, ry + 9, [70, 44, 36])
+  for (let x = sx + PARKED_SLEIGH[0]!.length - 1; x <= rx + 10; x += 1) traces.put(x, ry + 9, [70, 44, 36])
+  const d = `style="animation-delay:${n(-age)}s"`
+  const sparks = Array.from({ length: 5 }, (_, k) => {
+    const x0 = sx - 2 - k * 2.4
+    return `<rect class="spark" style="animation-delay:${n(-k * 0.13)}s" x="${n(x0 * G)}" y="${n((PARK_FEET - 1 + k * 0.6) * G)}" width="${G}" height="${G}" opacity="${n(0.6 * (1 - k / 5))}"/>`
+  }).join('')
   return (
-    `<ellipse cx="${n((PARK_X + 16) * G)}" cy="${n((PARK_FEET + 0.8) * G)}" rx="${17 * G}" ry="${1.6 * G}" fill="rgb(60,72,124)" opacity=".18" shape-rendering="auto"/>` +
+    `<g class="lsh" ${d}><ellipse cx="${n((PARK_X + 16) * G)}" cy="${n((PARK_FEET + 0.8) * G)}" rx="${17 * G}" ry="${1.6 * G}" fill="rgb(60,72,124)" opacity=".18" shape-rendering="auto"/></g>` +
+    `<g class="land" ${d}>` +
+    `<g class="lsp" ${d}>${sparks}</g>` +
     traces.svg() +
     sprite(PARKED_SLEIGH, PARK_COLORS, sx, sy) +
-    sprite(REINDEER, PARK_COLORS, rx, ry)
+    `<g class="lgs" ${d}>${sprite(REINDEER, PARK_COLORS, rx, ry)}</g>` +
+    `<g class="lgr" ${d}><g class="gallop"><g class="flip-a fast">${sprite(REINDEER_RUN[0]!, PARK_COLORS, rx, ry)}</g><g class="flip-b fast">${sprite(REINDEER_RUN[1]!, PARK_COLORS, rx, ry)}</g></g></g>` +
+    `</g>`
   )
 }
 
 const STILL = stillScene()
 const ORNAMENTS = ornaments()
 const STARS = starField()
-// The sleigh's visit: it crosses the sky, and a little later it has landed on
-// the snow at the left; it waits there, then takes off out to the left.
+// The sleigh's visit: it crosses the sky, then runs in along the snow from
+// the left edge and stops at the left, clear of the chat in the middle.
 const FLY_SECONDS = 20
-const LAND_AT = 23 // when it is there on the snow
-const TAKE_OFF = 35
-export const SLEIGH_SECONDS = 38
+const ARRIVE = FLY_SECONDS + 10 // 10 s after it left the sky, it comes in past the left edge
+const STOP = ARRIVE + 4 // it has slowed to a halt
+const RUN_IN = 60 // cells it runs in from, left of its spot
+// It waits there, then sets off slowly to the right, picks up speed, and once
+// well under way leaves the snow and climbs gently (about 10 degrees) out of the picture.
+const TAKE_OFF = STOP + 11
+const RUN_OUT = X1 + 4 - PARK_X // cells from its spot to past the right edge
+const AMBLE = 2 // seconds at an easy pace first
+const PACE = 8 // cells a second, that easy pace
+const SPEED_UP = 6 // seconds from there to past the right edge
+const AMBLED = PACE * (AMBLE - 0.5) // cells covered by then (half a second to get going)
+const ACCEL = (2 * (RUN_OUT - AMBLED - PACE * SPEED_UP)) / SPEED_UP ** 2 // cells a second, every second
+const LIFT = AMBLED + 14 // cells it runs on the snow before it rises
+const CLIMB = Math.tan((10 * Math.PI) / 180)
+const OUT_SECONDS = AMBLE + SPEED_UP
+export const SLEIGH_SECONDS = TAKE_OFF + OUT_SECONDS
+
+// How far right of its spot, and how high, the group is t seconds after it set off.
+function away(t: number): [number, number] {
+  const d =
+    t < 1 ? (PACE * t * t) / 2 // getting going
+    : t < AMBLE ? PACE * (t - 0.5)
+    : AMBLED + PACE * (t - AMBLE) + (ACCEL * (t - AMBLE) ** 2) / 2
+  const up = Math.max(0, d - LIFT)
+  return [d, (CLIMB * up * up) / (up + 15)] // the climb steepens to its angle over the first cells
+}
+
+function landCss(): string {
+  const at = (t: number) => landPct(t)
+  const x = (c: number) => `translate(${n(c * G)}px,0)`
+  const steps = [0, 0.25, 0.5, 0.75, 1]
+    .map(u => `${at(ARRIVE + u * (STOP - ARRIVE))}{transform:${x(-RUN_IN * (1 - u) ** 2)}}`)
+    .join('')
+  const xy = (c: number, h: number) => `translate(${n(c * G)}px,${n(-h * G)}px)`
+  const times: number[] = []
+  for (let t = 0; t < OUT_SECONDS; t += t < AMBLE ? 0.5 : 0.25) times.push(t)
+  times.push(OUT_SECONDS - 0.01)
+  const leave = times.map(t => {
+    const [d, h] = away(t)
+    return `${at(TAKE_OFF + t)}{opacity:1;transform:${xy(d, h)}}`
+  })
+  const away_ = `${leave.join('')}100%{opacity:0;transform:${xy(...away(OUT_SECONDS))}}`
+  // The shadow keeps to the snow, and fades as the sleigh climbs.
+  const shadow = times.map(t => {
+    const [d, h] = away(t)
+    return `${at(TAKE_OFF + t)}{transform:${x(d)};opacity:${n(clamp(1 - h / 12, 0, 1))}}`
+  })
+  const sparks = times.map(t => `${at(TAKE_OFF + t)}{opacity:${away(t)[1] > 0.5 ? 1 : 0}}`)
+  // Galloping legs while it runs, standing ones while it waits.
+  const run = `${at(TAKE_OFF)},100%{opacity:1}`
+  const stand = `${at(TAKE_OFF)},100%{opacity:0}`
+  return (
+    `.land,.lsh,.lsp,.lgs,.lgr{opacity:0;animation:${SLEIGH_SECONDS}s linear both}.land{animation-name:land}.lsh{animation-name:lsh}.lsp{animation-name:lsp}` +
+    `.lgs{animation-name:lgs;animation-timing-function:step-end}.lgr{animation-name:lgr;animation-timing-function:step-end}` +
+    `@keyframes land{0%,${at(ARRIVE - 0.01)}{opacity:0;transform:${x(-RUN_IN)}}${at(ARRIVE)}{opacity:1}${steps}${away_}}` +
+    `@keyframes lsh{0%,${at(ARRIVE - 0.01)}{opacity:0;transform:${x(-RUN_IN)}}${at(ARRIVE)}{opacity:1}${steps}${shadow.join('')}100%{opacity:0}}` +
+    `@keyframes lsp{0%{opacity:0}${sparks.join('')}100%{opacity:0}}` +
+    `@keyframes lgr{0%{opacity:0}${at(ARRIVE)}{opacity:1}${at(STOP - 0.3)}{opacity:0}${run}}` +
+    `@keyframes lgs{0%{opacity:0}${at(STOP - 0.3)}{opacity:1}${stand}}`
+  )
+}
+const LAND_CSS = landCss()
 
 export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 'normal', sky = 'auto' }: SceneState): string {
   const weather = snow === 'off' ? undefined : WEATHER[snow]
@@ -1236,8 +1309,8 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `.fall{animation:fall linear infinite}.sway{animation:ease-in-out infinite alternate}.sw1{animation-name:sw1}.sw2{animation-name:sw2}.sw3{animation-name:sw3}` +
     `.twinkle{animation:twinkle ease-in-out infinite alternate}` +
     `.flip-a{animation:flip-a .8s step-end infinite}.flip-b{animation:flip-b .8s step-end infinite}.fast{animation-duration:.29s}` +
-    `.fly{animation:fly ${FLY_SECONDS}s linear both}.land{opacity:0;animation:land ${SLEIGH_SECONDS}s linear both}`+
-    `@keyframes land{0%,${landPct(LAND_AT - 0.01)}{opacity:0;transform:translate(0,${-2 * G}px)}${landPct(LAND_AT + 0.8)}{opacity:1;transform:translate(0,0)}${landPct(TAKE_OFF)}{opacity:1;transform:translate(0,0);animation-timing-function:ease-in}${landPct(SLEIGH_SECONDS - 0.4)}{opacity:1}100%{opacity:0;transform:translate(${-32 * G}px,${-26 * G}px)}}` +
+    `.fly{animation:fly ${FLY_SECONDS}s linear both}` +
+    (sleighAge !== undefined ? LAND_CSS : '') +
     `.drift{animation:drift 3.9s ease-in-out infinite alternate}.gallop{animation:gallop .29s ease-in-out infinite alternate}` +
     `.spark{animation:tw .5s ease-in-out infinite alternate}` +
     `@keyframes tw{from{opacity:.3}to{opacity:1}}@keyframes twinkle{from{opacity:1}to{opacity:.55}}` +
@@ -1251,7 +1324,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `@keyframes gallop{from{transform:translate(0,${-0.7 * G}px)}to{transform:translate(0,${0.7 * G}px)}}` +
     tale.css +
     settle.css +
-    `@media (prefers-reduced-motion: reduce){*{animation:none!important}.flip-b,.fly,.land{display:none}}`
+    `@media (prefers-reduced-motion: reduce){*{animation:none!important}.flip-b,.fly,.land,.lsh{display:none}}`
 
   const defs =
     `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${skyStops}</linearGradient>` +
@@ -1293,6 +1366,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     tale.spill +
     `<g class="shake">${STILL.tree}${ORNAMENTS}${settle.svg}${tale.deco}</g>` +
     `<g class="cast">${STILL.ladder}${tale.person}</g>` +
+    (sleighAge !== undefined && sleighAge < SLEIGH_SECONDS ? parkedSleigh(sleighAge) : '') +
     flakes(1, 202) +
     flakes(2, 303) +
     `</svg>`

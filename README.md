@@ -78,7 +78,7 @@ claude plugin install let-it-snow --marketplace xxxiynyng/its-christmas
 | `/snow more` / `/snow less` | 한 단계 더 / 덜 |
 | `/snow off` | 눈 끄기 |
 | `/snow tree` | 지금 바로 산타가 와서 별을 달아요 (약 23초) |
-| `/snow sleigh` | 지금 바로 썰매가 달 옆을 지나간 뒤 왼쪽에 내려앉았다 떠나요 (약 40초) |
+| `/snow sleigh` | 지금 바로 썰매가 달 옆을 지나간 뒤 왼쪽에서 달려와 쉬었다가 오른쪽 하늘로 떠나요 (약 55초) |
 | `/snow night` | 창 설정과 상관없이 눈 오는 밤 |
 | `/snow day` | 창 설정과 상관없이 흐린 겨울 낮 |
 | `/snow auto` | 어두운 창은 밤, 밝은 창은 낮 (기본) |
