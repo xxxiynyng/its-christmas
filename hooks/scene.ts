@@ -70,7 +70,8 @@ const P_STAND = ['.rrw', '.ww.', '.sw.', 'rwwr', 'rrrk', 'kkk.', '.rr.', '.kk.']
 const P_CLIMB_A = ['.rrw', '.ww.', '.swk', 'rwwr', 'rrr.', 'kkkk', '.r..', '.k..']
 const P_CLIMB_B = ['.rrw', '.ww.', '.sw.', 'rwwk', 'rrr.', 'kkk.', '.rr.', '..k.']
 const P_REACH = ['...k', '.rrr', '.wwr', '.sw.', 'rwwr', 'kkk.', '.rr.', '.kk.']
-const STAR_SPRITE = ['..#..', '..#..', '#####', '.###.', '.#.#.']
+const STAR_SPRITE = ['..#..', '..c..', '##c##', '.###.', '.#.#.']
+const STAR_HEART: RGB = [255, 246, 214]
 const DEER_A = ['........#.#', '.........#.', '........###', '.......##..', '.#######...', '########...', '.######....', '#......#...', '#.......#..']
 const DEER_B = ['........#.#', '.........#.', '........###', '.......##..', '.#######...', '########...', '.######....', '.#....#....', '..#...#....']
 // Presents under the tree: a box, its shaded side, the ribbon and its bow.
@@ -81,7 +82,7 @@ const GIFTS: { rows: string[]; colors: Record<string, RGB>; x: number; at: numbe
   { rows: ['.y.y..', '..y...', 'wwywws', 'bwybbd', 'yyyyyd', 'bbybbd', 'bbybbd'], colors: { b: [196, 38, 52], d: [128, 20, 34], y: [255, 206, 104], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: 3, at: 0.5 },
   { rows: ['.r.r.', '..r..', 'wwrws', 'gwrgd', 'rrrrd', 'ggrgd'], colors: { g: [40, 132, 86], d: [24, 86, 58], r: [230, 60, 70], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: 10, at: 1.0 },
   { rows: ['.yy.', 'wyws', 'cycd', 'yyyd', 'cycd'], colors: { c: [96, 140, 220], d: [60, 92, 160], y: [255, 206, 104], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -7, at: 1.5 },
-  { rows: ['.rr.', 'wrws', 'orwd', 'rrrd', 'orod', 'orod'], colors: { o: [232, 176, 72], d: [176, 120, 44], r: [204, 44, 58], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -18, at: 2.0 },
+  { rows: ['.rr.', 'wrws', 'orwd', 'rrrd', 'orod', 'orod'], colors: { o: [232, 176, 72], d: [176, 120, 44], r: [204, 44, 58], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -20, at: 2.0 },
 ]
 const SLEIGH = ['...rr.....', '..rrrr.gg.', '#.rrrr.gg.', '#########.', '.########.', '..#....#..', '##########']
 
@@ -922,6 +923,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
     GIFTS.map((g, i) => frames(`gift${i}`, [[0, `opacity:0;transform:translate(0,${-3 * G}px)`], [g.at, `opacity:0;transform:translate(0,${-3 * G}px)`], [g.at + 0.3, 'opacity:1;transform:translate(0,0)'], [g.at + 0.42, `opacity:1;transform:translate(0,${-0.5 * G}px)`], [g.at + 0.55, 'opacity:1;transform:translate(0,0)'], [CAST_OUT, 'opacity:1;transform:translate(0,0)'], [STORY, 'opacity:0;transform:translate(0,0)']])).join('') +
     frames('star-in', [[0, `opacity:0;transform:${off}`], [8.59, `opacity:0;transform:${off}`], [8.6, `opacity:.5;transform:${off}`], [9.3, 'opacity:1;transform:translate(0,0)'], [STORY, 'opacity:1;transform:translate(0,0)']]) +
     frames('flare', [[0, 'opacity:0;transform:scale(1)'], [9.3, 'opacity:0;transform:scale(1)'], [9.35, 'opacity:1;transform:scale(2.6)'], [10.5, 'opacity:1;transform:scale(1)'], [STORY, 'opacity:1;transform:scale(1)']]) +
+    frames('glow', [[0, 'opacity:0'], [9.3, 'opacity:0'], [10.6, 'opacity:1'], [STORY, 'opacity:1']]) +
     frames('spill', [[0, 'opacity:0'], [9.8, 'opacity:0'], [14.3, 'opacity:1'], [STORY, 'opacity:1']]) +
     frames('cast', [[0, 'opacity:0'], [CAST_IN, 'opacity:1'], [CAST_OUT, 'opacity:1'], [STORY, 'opacity:0']]) +
     trod +
@@ -930,12 +932,14 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
         ['p-stand', 'p-a', 'p-b', 'p-reach', 'carry'].map(k => `.${k}{animation:${k} ${STORY}s linear both;${delay}}`).join('') +
         `.star-in{animation:star-in ${STORY}s ease-in-out both;${delay}}` +
         `.flare{animation:flare ${STORY}s ease-out both;${delay}}` +
+        `.glow{animation:glow ${STORY}s ease-out both;${delay}}` +
         `.spill{animation:spill ${STORY}s linear both;${delay}}` +
         `.cast{animation:cast ${STORY}s linear both;${delay}}` +
         GIFTS.map((_, i) => `.gift${i}{animation:gift${i} ${STORY}s ease-in both;${delay}}`).join('') +
         legs.map((_, k) => `.tr${k}{animation:tr${k} ${STORY}s linear both;${delay}}`).join('') +
         `.bulb{animation:bulb-on .35s linear both}`
       : '') +
+    `.breathe{animation:breathe 4.2s ease-in-out infinite alternate}@keyframes breathe{from{opacity:.55}to{opacity:.9}}` +
     `.who{transform:translate(${n(OFF_X * G)}px,${n((GROUND - 8) * G)}px)}.p-a,.p-b,.p-reach,.carry{opacity:0}` +
     // Between stories nobody is there: no Santa, ladder, presents or footprints.
     `.cast,${GIFTS.map((_, i) => `.gift${i}`).join(',')},${legs.map((_, k) => `.tr${k}`).join(',')}{opacity:0}`
@@ -962,7 +966,13 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
     gifts +
     lights +
     `<g class="star-in"><g class="flare" style="transform-origin:${tipX}px ${tipY}px"><circle cx="${tipX}" cy="${tipY}" r="${3 * G}" fill="url(#gold)"/></g>` +
-    sprite(STAR_SPRITE, { '#': GOLD }, CX - 2, TIP - 2) +
+    // Once set, the star shines a little brighter: a soft halo and four short, faint rays that slowly breathe.
+    `<g class="glow"><g class="breathe">` +
+    `<circle cx="${tipX}" cy="${tipY}" r="${4.5 * G}" fill="url(#starglow)" shape-rendering="auto"/>` +
+    `<rect x="${tipX - 5 * G}" y="${tipY - G / 4}" width="${10 * G}" height="${G / 2}" fill="url(#rayh)" shape-rendering="auto"/>` +
+    `<rect x="${tipX - G / 4}" y="${tipY - 5 * G}" width="${G / 2}" height="${10 * G}" fill="url(#rayv)" shape-rendering="auto"/>` +
+    `</g></g>` +
+    sprite(STAR_SPRITE, { '#': GOLD, c: STAR_HEART }, CX - 2, TIP - 2) +
     `</g>`
   const person =
     `<g class="who">` +
@@ -1331,6 +1341,8 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `<radialGradient id="moon"><stop offset="0" stop-color="${rgb(MOON)}" stop-opacity=".2"/><stop offset="1" stop-color="${rgb(MOON)}" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="warm"><stop offset="0" stop-color="${rgb(WARM)}" stop-opacity=".38"/><stop offset="1" stop-color="${rgb(WARM)}" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="gold"><stop offset="0" stop-color="${rgb(GOLD)}" stop-opacity=".6"/><stop offset="1" stop-color="${rgb(GOLD)}" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="starglow"><stop offset="0" stop-color="${rgb(STAR_HEART)}" stop-opacity=".45"/><stop offset=".3" stop-color="${rgb(GOLD)}" stop-opacity=".22"/><stop offset="1" stop-color="${rgb(GOLD)}" stop-opacity="0"/></radialGradient>` +
+    ['h', 'v'].map(d => `<linearGradient id="ray${d}" ${d === 'h' ? 'x2="1" y2="0"' : 'x2="0" y2="1"'}><stop offset="0" stop-color="${rgb(STAR_HEART)}" stop-opacity="0"/><stop offset=".5" stop-color="${rgb(STAR_HEART)}" stop-opacity=".5"/><stop offset="1" stop-color="${rgb(STAR_HEART)}" stop-opacity="0"/></linearGradient>`).join('') +
     `<radialGradient id="bulb"><stop offset="0" stop-color="${rgb(WARM)}" stop-opacity=".7"/><stop offset="1" stop-color="${rgb(WARM)}" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="moonwater"><stop offset="0" stop-color="${rgb(MOON)}" stop-opacity=".32"/><stop offset=".6" stop-color="${rgb(WATER_GLINT)}" stop-opacity=".12"/><stop offset="1" stop-color="${rgb(WATER_GLINT)}" stop-opacity="0"/></radialGradient>` +
     `<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">${[0, 0.25, 0.5, 0.75, 1].map(t => `<stop offset="${t}" stop-color="${rgb(MIST)}" stop-opacity="${n(mistAt(MIST_TOP + t * (SHORE - MIST_TOP)))}"/>`).join('')}</linearGradient>` +
