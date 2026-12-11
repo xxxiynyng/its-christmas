@@ -414,7 +414,7 @@ function paintRange(
 }
 
 function stillScene(): {
-  moon: string; mountains: string; back: string; lights: string; reflect: string; shimmer: string[]; ripples: string[]; water: string; ice: string; tree: string; ladder: string
+  moon: string; mountains: string; back: string; lights: string; reflect: string; shimmer: string[]; ripples: string[]; water: string; ice: string; iceEdge: string; iceLip: string; tree: string; ladder: string
 } {
   const random = seeded(5)
   const hills = new Pixels()
@@ -604,16 +604,25 @@ function stillScene(): {
     cell(b, y0, BOW)
   }
   for (const [x, y, c] of dock.values()) px.put(x, y, c)
-  // The ice by day: the water, leaving out the cells the dock stands in.
-  let ice = ''
-  for (let y = SHORE + 1; y < GROUND; y += 1) {
-    let run = -1
-    for (let x = X0; x <= X1; x += 1) {
-      const wet = x < X1 && isWater(x, y) && !dock.has(`${x},${y}`)
-      if (wet && run < 0) run = x
-      if (!wet && run >= 0) (ice += `M${run * G} ${y * G}h${(x - run) * G}v${G}h${-(x - run) * G}z`, (run = -1))
+  // The ice by day, as row runs of the cells where a test holds.
+  const runs = (on: (x: number, y: number) => boolean) => {
+    let d = ''
+    for (let y = SHORE + 1; y <= GROUND; y += 1) {
+      let run = -1
+      for (let x = X0; x <= X1; x += 1) {
+        const yes = x < X1 && on(x, y)
+        if (yes && run < 0) run = x
+        if (!yes && run >= 0) (d += `M${run * G} ${y * G}h${(x - run) * G}v${G}h${-(x - run) * G}z`, (run = -1))
+      }
     }
+    return d
   }
+  // The water, leaving out the cells the dock stands in; the far bank's shadow
+  // along its top row; and a lip of snow just outside its near edge, so the
+  // ice reads apart from the snowfield.
+  const ice = runs((x, y) => isWater(x, y) && !dock.has(`${x},${y}`))
+  const iceEdge = runs((x, y) => isWater(x, y) && !isWater(x, y - 1) && !dock.has(`${x},${y}`))
+  const iceLip = runs((x, y) => !isWater(x, y) && isWater(x, y - 1) && !dock.has(`${x},${y}`))
   lights.put(lx, ly, 'ln'); lights.put(lx, ly + 1, 'ln')
   for (let j = 0; j <= 6; j += 1) if (isWater(lx, DOCK.y + 2 + j) && h01(lx, j, 73) > 0.2) reflect.put(lx + (j % 3 === 2 ? 1 : 0), DOCK.y + 2 + j, 'lnr')
 
@@ -683,7 +692,7 @@ function stillScene(): {
   ladder.put(Math.round(ladderX(GROUND) - 2), GROUND, LADDER_FOOT)
   ladder.put(Math.round(ladderX(GROUND) + 2), GROUND, LADDER_FOOT)
 
-  return { moon: moonPx.svg(), mountains: hills.svg(), back: px.svg(), lights: lights.svg(), reflect: reflect.svg(), shimmer, ripples, water, ice, tree: tree.svg(), ladder: ladder.svg() }
+  return { moon: moonPx.svg(), mountains: hills.svg(), back: px.svg(), lights: lights.svg(), reflect: reflect.svg(), shimmer, ripples, water, ice, iceEdge, iceLip, tree: tree.svg(), ladder: ladder.svg() }
 }
 
 // Every pixel of the fir's crown.
@@ -1227,7 +1236,7 @@ function parkedSleigh(age: number): string {
 }
 
 // ---------------------------------------------------------------- skater
-// By day the lake freezes, and a little girl in a red hooded coat skates about
+// By day the lake freezes (deeper blue than the snow, rimmed with a lip of it), and a little girl in a red hooded coat skates about
 // on the ice at its left, clear of the dock and of the chat. She pushes off with
 // a few strokes, then glides on one skate till she slows to a stop; she rests
 // and looks around, twirls once and nearly falls once. Drawn facing us; from behind
@@ -1424,7 +1433,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `.smoke{fill:rgb(206,214,234);opacity:.35;animation:smoke 7.2s linear infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,0)}15%{opacity:.45}100%{opacity:0;transform:translate(${3 * G}px,${-12 * G}px)}}` +
     // Night in a dark window; a pale winter day in a light one: the sky clears,
     // the moon and stars go, and daylight washes the far shore and the water.
-    `.day,.ice,.skate{display:none}.ice{fill:rgb(176,198,232)}.ice-s{opacity:.55}` + SKATE_CSS +
+    `.day,.ice,.skate{display:none}.ice{fill:rgb(140,174,224)}.ice-e{fill:rgb(104,132,190)}.ice-l{fill:rgb(252,253,255)}.ice-s{opacity:.55}` + SKATE_CSS +
     // /snow day and /snow night pin one look, whatever the window.
     `@media ${sky === 'day' ? 'all' : sky === 'night' ? 'not all' : '(prefers-color-scheme: light)'}{` +
     `.sk0{stop-color:#5b86bd}.sk1{stop-color:#7a9fcb}.sk2{stop-color:#9dbad9}.sk3{stop-color:#c0d3e6}.sk4{stop-color:#dde8f2}` +
@@ -1484,7 +1493,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     STILL.reflect +
     `<g class="rp0"><path fill="${rgb(WATER_GLINT)}" opacity=".35" d="${STILL.ripples[0]}"/></g><g class="rp1"><path fill="${rgb(WATER_GLINT)}" opacity=".35" d="${STILL.ripples[1]}"/></g>` +
     `<g class="sh0"><path fill="${rgb(MOON)}" opacity=".7" d="${STILL.shimmer[0]}"/></g><g class="sh1"><path fill="${rgb(MOON)}" opacity=".7" d="${STILL.shimmer[1]}"/></g>` +
-    `<g class="ice"><path d="${STILL.ice}"/><g class="ice-s">${ICE_STREAKS}</g></g>` +
+    `<g class="ice"><path d="${STILL.ice}"/><path class="ice-e" d="${STILL.iceEdge}"/><path class="ice-l" d="${STILL.iceLip}"/><g class="ice-s">${ICE_STREAKS}</g></g>` +
     STILL.lights +
     `<circle cx="${(LANTERN[0] + 0.5) * G}" cy="${(LANTERN[1] + 1) * G}" r="${7 * G}" fill="url(#warm)" shape-rendering="auto"/>` +
     `<rect class="day" x="${X0 * G}" width="${SPAN * G}" height="${H}"/>` +
