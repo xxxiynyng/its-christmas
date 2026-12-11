@@ -2,11 +2,12 @@
 // winter night with a crescent moon over steep snowy peaks fading into mist,
 // a dark lake with village lights along its far shore and a dock dressed with a garland and a lantern by the bank,
 // and on the right a big fir. When the session starts, Santa walks out of the
-// cabin to the stepladder, leaving footprints, carries a star up it and sets it on top; it flares and the
+// cabin to the stepladder, leaving footprints, carries a star up it and sets it on top; it flares, then glows softly, and the
 // lights come on from the top down, warming the snow, and he climbs down,
 // while presents drop in under the tree. Then Santa, the ladder and the
-// presents fade away, and his footprints with them, leaving the lit tree. A sleigh crosses the
-// sky on /snow sleigh. Santa and the sleigh also come back by themselves
+// presents fade away, and his footprints with them, leaving the lit tree. On /snow sleigh a sleigh
+// crosses the sky; a little later a reindeer pulls a sleigh in along the snow from the left, rests,
+// then speeds off and climbs gently out to the right. Santa and the sleigh also come back by themselves
 // (register.tsx). Snow falls in three layers.
 //
 // Every pixel is G units on a PW×PH grid. The scene is rebuilt when what it
