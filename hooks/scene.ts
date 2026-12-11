@@ -4,8 +4,9 @@
 // and on the right a big fir. When the session starts, Santa walks out of the
 // cabin to the stepladder, leaving footprints, carries a star up it and sets it on top; it flares, then glows softly, and the
 // lights come on from the top down, warming the snow, and he climbs down,
-// while presents drop in under the tree. Then Santa, the ladder and the
-// presents fade away, and his footprints with them, leaving the lit tree. On /snow sleigh a sleigh
+// while presents drop in under the tree. Then he walks home and goes back in
+// through the door; the ladder and the presents fade away, and his footprints
+// with them, leaving the lit tree. On /snow sleigh a sleigh
 // crosses the sky; a little later a reindeer pulls a sleigh in along the snow from the left, rests,
 // then speeds off and climbs gently out to the right. Santa and the sleigh also come back by themselves
 // (register.tsx). Snow falls in three layers.
@@ -29,11 +30,52 @@ const H = PH * G
 // How much of the picture shows: the bottom of the snowfield is cut off, so the
 // ground in front stays low and a wide window keeps the moon.
 const VH = 115 * G
-const STORY = 23 // seconds
-// Santa and his ladder fade in over the story's first moments; after he walks
-// off, he, the ladder and the presents fade out by its end.
+// Santa's walk, each way, takes WALK_SLOW seconds longer than the first cut's
+// 1.6 s; T() maps the first cut's times onto the slower story: the walks
+// stretch and everything after each one comes that much later.
+const WALK_SLOW = 2.4
+const WALK_STRETCH = 1 + WALK_SLOW / 1.6
+const T = (t: number) =>
+  t <= 0.4 ? t
+  : t <= 2 ? 0.4 + (t - 0.4) * WALK_STRETCH
+  : t <= 21 ? t + WALK_SLOW
+  : t <= 22.6 ? 21 + WALK_SLOW + (t - 21) * WALK_STRETCH
+  : t + 2 * WALK_SLOW
+const STORY = T(23) // seconds
+// The ladder fades in over the story's first moments, and out with the
+// presents and footprints by its end. Santa never fades: he comes out of the
+// cabin door and goes back in through it, inside the same story times.
 const CAST_IN = 0.6
-const CAST_OUT = 22.2
+const CAST_OUT = T(22.2)
+// Going out: the door opens (half, then wide) on the warm room, he comes
+// forward out of it hat first, boots last, and steps onto the snow. Coming
+// home: he arrives, the door opens, he steps in behind the frame and the room
+// takes him boots first, hat last; the door shuts.
+// On the doorstep he turns back to pull the door shut, turns to face us for
+// a moment, and only then sets off.
+const OUT_DOOR = [0.15, 0.3, 1.05, 1.25] as const // half open, wide open, half shut, shut
+const OUT_LIT = [0.4, 0.55, 0.7] as const // hat, coat, boots come out of the dark
+const STEP_OUT = 0.85 // his first boot on the snow
+const TURN_BACK: [number, number] = [0.95, 1.35] // his back to us, shutting the door
+const SET_OFF = 1.65 // done looking out; he walks
+// At the ladder's foot he turns to it, hands on the rails, then puts a boot
+// on the first rung, then climbs.
+const FOOT_BACK = T(2) + 0.2
+const STEP_UP = T(2) + 0.5
+// At the top he stands a moment facing the ladder, then turns round with the
+// star at his chest before he lifts it; he turns back to the ladder to go down.
+const TOP_AT = T(8) - 0.45
+const TOP_TURN = TOP_AT + 0.2
+const TOP_LEAVE = T(16) + 0.2
+// When his boots are on rung i (1 is the lowest), going up and coming down:
+// eight even moves between the first rung and the top each way.
+const UP = (i: number) => STEP_UP + ((i - 1) * (TOP_AT - STEP_UP)) / 8
+const DOWN = (i: number) => TOP_LEAVE + ((9 - i) * (T(21) - 0.75 - TOP_LEAVE)) / 8
+const HAND_DOWN = T(9.3) + 0.2 // the star is set and flared; his hand comes down
+const AT_DOOR = T(22.6) - 1 // home at his doorstep
+const HOME_DOOR = [AT_DOOR - 0.25, AT_DOOR - 0.05, T(23) - 0.4, T(23) - 0.2] as const
+const STEP_IN = AT_DOOR + 0.25
+const IN_DARK = [STEP_IN + 0.25, STEP_IN + 0.4, STEP_IN + 0.55] as const // boots, coat, hat
 
 type RGB = [number, number, number]
 const rgb = ([r, g, b]: RGB) => `rgb(${r},${g},${b})`
@@ -68,8 +110,15 @@ const FLAKE: RGB = [236, 242, 255]
 // Santa: red hat and suit, white trim and beard, black belt, gloves and boots.
 const PERSON: Record<string, RGB> = { r: [200, 40, 48], w: [244, 244, 248], s: [240, 196, 160], k: [34, 28, 32] }
 const P_STAND = ['.rrw', '.ww.', '.sw.', 'rwwr', 'rwwr', 'rrrk', 'kkk.', '.rr.', '.kk.']
-const P_CLIMB_A = ['.rrw', '.ww.', '.swk', 'rwwr', 'rwwr', 'rrr.', 'kkkk', '.r..', '.k..']
-const P_CLIMB_B = ['.rrw', '.ww.', '.sw.', 'rwwk', 'rwwr', 'rrr.', 'kkk.', '.rr.', '..k.']
+// Climbing, seen from behind, five cells wide so his gloves hold both rails:
+// one hand and the opposite knee up, then the other pair.
+const P_CLIMB_A = ['.rrw.', '.www.', 'kwww.', 'rrrrk', '.rrr.', '.rrr.', '.kkk.', '.r.k.', '.k...']
+const P_CLIMB_B = ['.rrw.', '.www.', '.wwwk', 'krrrr', '.rrr.', '.rrr.', '.kkk.', '.k.r.', '...k.']
+// Onto or off the ladder, from behind: one boot on the snow, the other on
+// the first rung (two rows taller than standing).
+const P_STEP = ['.rrw.', '.www.', '.www.', 'krrrk', '.rrr.', '.rrr.', '.kkk.', '.r.k.', '.r...', '.r...', '.k...']
+// From behind, standing: shutting the cabin door, or holding the ladder.
+const P_BACK = ['.rrw.', '.www.', '.www.', 'krrrk', '.rrr.', '.rrr.', '.kkk.', '.r.r.', '.k.k.']
 const P_REACH = ['...k', '.rrr', '.wwr', '.sw.', 'rwwr', 'rwwr', 'kkk.', '.rr.', '.kk.']
 const PERSON_H = P_STAND.length // rows, hat to boots
 const STAR_SPRITE = ['..#..', '..c..', '##c##', '.###.', '.#.#.']
@@ -81,10 +130,10 @@ const DEER_B = ['........#.#', '.........#.', '........###', '.......##..', '.##
 const GIFT_SNOW: RGB = [232, 238, 252]
 const GIFT_SNOW_SHADE: RGB = [176, 190, 226]
 const GIFTS: { rows: string[]; colors: Record<string, RGB>; x: number; at: number }[] = [
-  { rows: ['.y.y..', '..y...', 'wwywws', 'bwybbd', 'yyyyyd', 'bbybbd', 'bbybbd'], colors: { b: [196, 38, 52], d: [128, 20, 34], y: [255, 206, 104], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: 3, at: 0.5 },
-  { rows: ['.r.r.', '..r..', 'wwrws', 'gwrgd', 'rrrrd', 'ggrgd'], colors: { g: [40, 132, 86], d: [24, 86, 58], r: [230, 60, 70], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: 10, at: 1.0 },
-  { rows: ['.yy.', 'wyws', 'cycd', 'yyyd', 'cycd'], colors: { c: [96, 140, 220], d: [60, 92, 160], y: [255, 206, 104], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -7, at: 1.5 },
-  { rows: ['.rr.', 'wrws', 'orwd', 'rrrd', 'orod', 'orod'], colors: { o: [232, 176, 72], d: [176, 120, 44], r: [204, 44, 58], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -20, at: 2.0 },
+  { rows: ['.y.y..', '..y...', 'wwywws', 'bwybbd', 'yyyyyd', 'bbybbd', 'bbybbd'], colors: { b: [196, 38, 52], d: [128, 20, 34], y: [255, 206, 104], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: 3, at: T(0.5) },
+  { rows: ['.r.r.', '..r..', 'wwrws', 'gwrgd', 'rrrrd', 'ggrgd'], colors: { g: [40, 132, 86], d: [24, 86, 58], r: [230, 60, 70], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: 10, at: T(1.0) },
+  { rows: ['.yy.', 'wyws', 'cycd', 'yyyd', 'cycd'], colors: { c: [96, 140, 220], d: [60, 92, 160], y: [255, 206, 104], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -7, at: T(1.5) },
+  { rows: ['.rr.', 'wrws', 'orwd', 'rrrd', 'orod', 'orod'], colors: { o: [232, 176, 72], d: [176, 120, 44], r: [204, 44, 58], w: GIFT_SNOW, s: GIFT_SNOW_SHADE }, x: -20, at: T(2.0) },
 ]
 const SLEIGH = ['...rr.....', '..rrrr.gg.', '#.rrrr.gg.', '#########.', '.########.', '..#....#..', '##########']
 
@@ -188,9 +237,17 @@ function silhouette(rows: string[], extra: Record<string, RGB> = {}, x = 0, y = 
   return px.svg()
 }
 
+// A group drawn in cells, as Pixels draws them.
+const CELLS = `transform="scale(${G})" fill="none" stroke-width="1"`
+
 // Keyframes on the story's clock, from [seconds, css] pairs.
 const pct = (t: number) => `${n((clamp(t, 0, STORY) / STORY) * 100)}%`
-const frames = (name: string, list: [number, string][]) => `@keyframes ${name}{${list.map(([t, css]) => `${pct(t)}{${css}}`).join('')}}`
+// Keyframes that share their css share one rule: `0%,40%{opacity:0}`.
+const frames = (name: string, list: [number, string][]) => {
+  const by = new Map<string, string[]>()
+  for (const [t, css] of list) by.set(css, [...(by.get(css) ?? []), pct(t)])
+  return `@keyframes ${name}{${[...by].map(([css, at]) => `${at.join(',')}{${css}}`).join('')}}`
+}
 
 // Shown only over the given spans of the story; instant switches.
 function spans(name: string, on: [number, number][], rest: 0 | 1): string {
@@ -883,7 +940,7 @@ function snowLayer(layer: SnowLayer, elapsed: number, seed: number, weather: Wea
 
 // ---------------------------------------------------------------- the tree story
 
-function story(elapsed: number): { spill: string; deco: string; person: string; prints: string; css: string } {
+function story(elapsed: number): { spill: string; deco: string; person: string; prints: string; door: string; css: string } {
   const live = elapsed < STORY
   const delay = `animation-delay:${n(-elapsed)}s`
   const steps = Math.floor((GROUND - LADDER_TOP) / RUNG)
@@ -893,18 +950,34 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
 
   // Where Santa stands, second by second: out of the door and along the walk,
   // up the ladder and down, and back home.
-  const walk = (k: number) => {
-    const [x, y] = walkPoint(k / LEGS)
-    return `${at(Math.round(x - 2), Math.round(y) + 1)};animation-timing-function:linear`
+  // The walk's points, in whole cells. He moves a cell at a time, his legs
+  // stepping as he goes, and at one pace: each leg takes time for its length.
+  const spot = (k: number) => walkPoint(k / LEGS).map(Math.round) as [number, number]
+  const cells = (k: number, j: number) => Math.max(Math.abs(spot(k)[0] - spot(j)[0]), Math.abs(spot(k)[1] - spot(j)[1]))
+  const walk = (k: number, next = k) => {
+    const [x, y] = spot(k)
+    const n = next < 0 || next > LEGS ? 0 : cells(k, next)
+    return `${at(x - 2, y + 1)};animation-timing-function:${n ? `steps(${n})` : 'step-end'}`
   }
-  const legAt = ([a, b]: [number, number], k: number) => a + ((b - a) * k) / LEGS
-  const path: [number, string][] = [[0, walk(0)]]
-  for (let k = 0; k <= LEGS; k += 1) path.push([legAt(WALK_OUT, k), walk(k)])
-  for (let i = 1; i <= steps; i += 1) path.push([2 + (i / steps) * 6, on(GROUND - i * RUNG)])
-  path.push([8, on(LADDER_TOP)], [16, on(LADDER_TOP)])
-  for (let i = 1; i <= steps; i += 1) path.push([16 + (i / steps) * 5, on(Math.min(GROUND, LADDER_TOP + i * RUNG))])
-  for (let k = LEGS; k >= 0; k -= 1) path.push([legAt(WALK_HOME, LEGS - k), walk(k)])
-  path.push([STORY, walk(0)])
+  const far = (k: number) => Array.from({ length: k }, (_, j) => cells(j, j + 1)).reduce((a, b) => a + b, 0)
+  const legAt = ([a, b]: [number, number], k: number) => a + ((b - a) * far(k)) / far(LEGS)
+  // In the doorway his boots are on the sill, a row in from the doorstep.
+  const inside = `${at(Math.round(DOOR_X - 2), HUT_Y + 1)};animation-timing-function:step-end`
+  const path: [number, string][] = [[0, inside], [STEP_OUT - 0.01, inside], [STEP_OUT, walk(0)]]
+  for (let k = 0; k <= LEGS; k += 1) path.push([legAt(WALK_OUT, k), walk(k, k + 1)])
+  // On the ladder he faces it: his gloves on the rails, his boots on a rung.
+  // He moves a row at a time (the walk's default timing is steps(3), a rung's
+  // height), up and down the same rungs.
+  const back = (feet: number, tf = '') => `${at(Math.round(ladderX(feet - 3) - 2), feet)}${tf && `;animation-timing-function:${tf}`}`
+  const rung = (i: number) => GROUND - i * RUNG
+  const step = back(GROUND - 2, 'step-end') // P_STEP, two rows taller: its near boot on the snow
+  path.push([T(2) + 0.03, back(GROUND, 'step-end')], [FOOT_BACK, step])
+  for (let i = 1; i <= steps; i += 1) path.push([UP(i), back(rung(i), i === steps ? 'steps(2)' : '')])
+  path.push([TOP_AT, on(LADDER_TOP)], [TOP_LEAVE, `${on(LADDER_TOP)};animation-timing-function:steps(2)`])
+  for (let i = steps; i >= 1; i -= 1) path.push([DOWN(i), back(rung(i), i === 1 ? 'step-end' : '')])
+  path.push([DOWN(1) + 0.15, step], [T(21) - 0.3, back(GROUND, 'step-end')])
+  for (let k = LEGS; k >= 0; k -= 1) path.push([WALK_HOME[1] - legAt(WALK_HOME, k) + WALK_HOME[0], walk(k, k - 1)])
+  path.push([STEP_IN - 0.01, walk(0)], [STEP_IN, inside], [STORY, inside])
 
   // His footprints, leg by leg, each leg showing as he finishes it; they all
   // go with him at the end.
@@ -919,55 +992,81 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
     const [x, y] = walkPoint(t)
     legs[Math.min(LEGS - 1, Math.floor(t * LEGS))]!.put(Math.round(x + (s % 2 ? -0.7 : 0.7)), Math.round(y), 'tp1')
   }
-  const prints = legs.map((leg, k) => `<g class="tr${k}">${leg.svg()}</g>`).join('')
-  const trod = legs.map((_, k) => frames(`tr${k}`, [[0, 'opacity:0'], [legAt(WALK_OUT, k + 1) - 0.01, 'opacity:0'], [legAt(WALK_OUT, k + 1), 'opacity:1'], [CAST_OUT, 'opacity:1'], [STORY, 'opacity:0']])).join('')
+  // His first step: a print by the doorstep as his first boot touches the snow.
+  const first = new Pixels()
+  for (const s of [0, 1]) first.put(Math.round(DOOR_X + (s ? -0.7 : 0.7)), HUT_Y + 1 + s, 'tp1')
+  const bare = (svg: string) => svg.replace(/^<g[^>]*>|<\/g>$/g, '')
+  const prints = `<g ${CELLS}><g class="tr${LEGS}">${bare(first.svg())}</g>` + legs.map((leg, k) => `<g class="tr${k}">${bare(leg.svg())}</g>`).join('') + '</g>'
+  const shows = (k: number) => (k === LEGS ? STEP_OUT : legAt(WALK_OUT, k + 1))
+  const trod = [...legs, first].map((_, k) => frames(`tr${k}`, [[0, 'opacity:0'], [shows(k) - 0.01, 'opacity:0'], [shows(k), 'opacity:1'], [CAST_OUT, 'opacity:1'], [STORY, 'opacity:0']])).join('')
 
-  // Which pose shows: alternate feet on each rung.
+  // Which pose shows: alternate hands and feet from rung to rung.
   const climbA: [number, number][] = []
   const climbB: [number, number][] = []
-  for (let i = 0; i < steps; i += 1) {
-    ;(i % 2 ? climbA : climbB).push([2 + (i / steps) * 6, 2 + ((i + 1) / steps) * 6])
-    ;(i % 2 ? climbA : climbB).push([16 + (i / steps) * 5, 16 + ((i + 1) / steps) * 5])
+  for (let i = 1; i <= steps; i += 1) {
+    // The same pose between the same two rungs, up or down.
+    ;(i % 2 ? climbA : climbB).push([UP(i), i < steps ? UP(i + 1) : TOP_AT])
+    ;(i % 2 ? climbA : climbB).push([i < steps ? DOWN(i + 1) : TOP_LEAVE, i > 1 ? DOWN(i) : DOWN(1) + 0.15])
   }
 
-  // The star: carried, handed up to the tip, set, and flaring.
-  const hand: [number, number] = [Math.round(ladderX(LADDER_TOP) - 2) + 3, LADDER_TOP - PERSON_H]
-  const off = `translate(${n((hand[0] - CX) * G)}px,${n((hand[1] - TIP) * G)}px)`
+  // The star: carried at his chest up the ladder, lifted in his raised hand
+  // beside the tip, pressed onto it, and set right there: it shows full size
+  // and flares where his hand held it, and only then does his hand come down.
 
+  // Which door shows, and which Santa: the one in the doorway, behind the
+  // frame, or the one out on the snow, in front of everything.
+  const [o1, o2, o3, o4] = OUT_DOOR
+  const [h1, h2, h3, h4] = HOME_DOOR
+  const doorCss =
+    spans('santa', [[STEP_OUT, STEP_IN]], 0) +
+    spans('sin', [[0, STEP_OUT], [STEP_IN, STORY]], 0) +
+    spans('dshut', [[0, o1], [o4, h1], [h4, STORY]], 1) +
+    spans('dhalf', [[o1, o2], [o3, o4], [h1, h2], [h3, h4]], 0) +
+    spans('dint', [[o1, o4], [h1, h4]], 0) +
+    spans('dh', [[0, OUT_LIT[0]!], [IN_DARK[2]!, STORY]], 0) +
+    spans('dc', [[0, OUT_LIT[1]!], [IN_DARK[1]!, STORY]], 0) +
+    spans('dl', [[0, OUT_LIT[2]!], [IN_DARK[0]!, STORY]], 0)
+
+  const linear = ['santa', 'sin', 'dshut', 'dhalf', 'dint', 'dh', 'dc', 'dl', 'p-stand', 'lw', 'l0', 'p-step', 'hold', 'star-in', 'p-back', 'p-a', 'p-b', 'p-reach', 'carry', 'spill', 'cast', ...[...legs, first].map((_, k) => `tr${k}`)]
   const css =
+    doorCss +
     frames('who', path) +
-    spans('p-stand', [[0, 2], [15, 16], [21, STORY]], 1) +
+    spans('p-stand', [[0, TURN_BACK[0]], [TURN_BACK[1], T(2)], [TOP_TURN, T(8)], [HAND_DOWN, T(16)], [T(21), STORY]], 1) +
+    spans('p-step', [[FOOT_BACK, STEP_UP], [DOWN(1) + 0.15, T(21) - 0.3]], 0) +
+    spans('lw', [[SET_OFF, T(2)], WALK_HOME], 0) +
+    spans('l0', [[0, SET_OFF], [T(2), T(21)], [AT_DOOR, STORY]], 1) +
+    spans('p-back', [TURN_BACK, [T(2), FOOT_BACK], [TOP_AT, TOP_TURN], [T(16), TOP_LEAVE], [T(21) - 0.3, T(21)]], 0) +
     spans('p-a', climbA, 0) +
     spans('p-b', climbB, 0) +
-    spans('p-reach', [[8, 15]], 0) +
-    spans('carry', [[0, 8.6]], 0) +
-    GIFTS.map((g, i) => frames(`gift${i}`, [[0, `opacity:0;transform:translate(0,${-3 * G}px)`], [g.at, `opacity:0;transform:translate(0,${-3 * G}px)`], [g.at + 0.3, 'opacity:1;transform:translate(0,0)'], [g.at + 0.42, `opacity:1;transform:translate(0,${-0.5 * G}px)`], [g.at + 0.55, 'opacity:1;transform:translate(0,0)'], [CAST_OUT, 'opacity:1;transform:translate(0,0)'], [STORY, 'opacity:0;transform:translate(0,0)']])).join('') +
-    frames('star-in', [[0, `opacity:0;transform:${off}`], [8.59, `opacity:0;transform:${off}`], [8.6, `opacity:.5;transform:${off}`], [9.3, 'opacity:1;transform:translate(0,0)'], [STORY, 'opacity:1;transform:translate(0,0)']]) +
-    frames('flare', [[0, 'opacity:0;transform:scale(1)'], [9.3, 'opacity:0;transform:scale(1)'], [9.35, 'opacity:1;transform:scale(2.6)'], [10.5, 'opacity:1;transform:scale(1)'], [STORY, 'opacity:1;transform:scale(1)']]) +
-    frames('glow', [[0, 'opacity:0'], [9.3, 'opacity:0'], [10.6, 'opacity:1'], [STORY, 'opacity:1']]) +
-    frames('spill', [[0, 'opacity:0'], [9.8, 'opacity:0'], [14.3, 'opacity:1'], [STORY, 'opacity:1']]) +
+    spans('p-reach', [[T(8), HAND_DOWN]], 0) +
+    spans('carry', [[0, T(8)]], 0) +
+    frames('hold', [[0, 'opacity:0'], [T(8) - 0.01, 'opacity:0'], [T(8), 'opacity:1;transform:translate(0,0)'], [T(8.6) - 0.01, 'opacity:1;transform:translate(0,0)'], [T(8.6), `opacity:1;transform:translate(0,${-G}px)`], [T(9.3) - 0.01, `opacity:1;transform:translate(0,${-G}px)`], [T(9.3), 'opacity:0'], [STORY, 'opacity:0']]) +
+    // The presents are drawn in cells, so they drop in cells.
+    GIFTS.map((g, i) => frames(`gift${i}`, [[0, 'opacity:0;transform:translate(0,-3px)'], [g.at, 'opacity:0;transform:translate(0,-3px)'], [g.at + 0.3, 'opacity:1;transform:none'], [g.at + 0.42, 'opacity:1;transform:translate(0,-.5px)'], [g.at + 0.55, 'opacity:1;transform:none'], [CAST_OUT, 'opacity:1;transform:none'], [STORY, 'opacity:0;transform:none']])).join('') +
+    spans('star-in', [[T(9.3), STORY]], 1) +
+    frames('flare', [[0, 'opacity:0;transform:scale(1)'], [T(9.3), 'opacity:0;transform:scale(1)'], [T(9.35), 'opacity:1;transform:scale(2.6)'], [T(10.5), 'opacity:1;transform:scale(1)'], [STORY, 'opacity:1;transform:scale(1)']]) +
+    frames('glow', [[0, 'opacity:0'], [T(9.3), 'opacity:0'], [T(10.6), 'opacity:1'], [STORY, 'opacity:1']]) +
+    frames('spill', [[0, 'opacity:0'], [T(9.8), 'opacity:0'], [T(14.3), 'opacity:1'], [STORY, 'opacity:1']]) +
     frames('cast', [[0, 'opacity:0'], [CAST_IN, 'opacity:1'], [CAST_OUT, 'opacity:1'], [STORY, 'opacity:0']]) +
     trod +
     (live
-      ? `.who{animation:who ${STORY}s ease-in-out both;${delay}}` +
-        ['p-stand', 'p-a', 'p-b', 'p-reach', 'carry'].map(k => `.${k}{animation:${k} ${STORY}s linear both;${delay}}`).join('') +
-        `.star-in{animation:star-in ${STORY}s ease-in-out both;${delay}}` +
+      ? `.who{animation:who ${STORY}s steps(3) both;${delay}}` +
+        // The linear ones share one rule and each names its keyframes.
+        `${linear.map(k => `.${k}`).join(',')}{animation:${STORY}s linear both;${delay}}${linear.map(k => `.${k}{animation-name:${k}}`).join('')}` +
         `.flare{animation:flare ${STORY}s ease-out both;${delay}}` +
         `.glow{animation:glow ${STORY}s ease-out both;${delay}}` +
-        `.spill{animation:spill ${STORY}s linear both;${delay}}` +
-        `.cast{animation:cast ${STORY}s linear both;${delay}}` +
         GIFTS.map((_, i) => `.gift${i}{animation:gift${i} ${STORY}s ease-in both;${delay}}`).join('') +
-        legs.map((_, k) => `.tr${k}{animation:tr${k} ${STORY}s linear both;${delay}}`).join('') +
         `.bulb{animation:bulb-on .35s linear both}`
       : '') +
+    `.l1,.l2{animation:wk .4s step-end infinite}.l2{animation-delay:-.2s}@keyframes wk{50%{opacity:0}}` +
     `.breathe{animation:breathe 4.2s ease-in-out infinite alternate}@keyframes breathe{from{opacity:.55}to{opacity:.9}}` +
-    `.who{transform:translate(${n(OFF_X * G)}px,${n((GROUND - PERSON_H) * G)}px)}.p-a,.p-b,.p-reach,.carry{opacity:0}` +
+    `.who{transform:translate(${n(OFF_X * G)}px,${n((GROUND - PERSON_H) * G)}px)}.lw,.p-step,.hold,.p-back,.p-a,.p-b,.p-reach,.carry{opacity:0}` +
     // Between stories nobody is there: no Santa, ladder, presents or footprints.
-    `.cast,${GIFTS.map((_, i) => `.gift${i}`).join(',')},${legs.map((_, k) => `.tr${k}`).join(',')}{opacity:0}`
+    `.cast,.santa,.sin,.dint,.dhalf,.dh,.dc,.dl,${GIFTS.map((_, i) => `.gift${i}`).join(',')},${[...legs, first].map((_, k) => `.tr${k}`).join(',')}{opacity:0}`
 
   const lights = bulbs()
     .map(b => {
-      const on = 9.8 + b.rel * 4.5 + b.jit
+      const on = T(9.8) + b.rel * 4.5 + b.jit
       return (
         `<g class="bulb" style="animation-delay:${n(on - elapsed)}s">` +
         `<g class="twinkle" style="animation-duration:${n(b.tw)}s;animation-delay:${phase(b.jit * 9, b.tw * 2, elapsed)}s">` +
@@ -982,7 +1081,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
   const spill =
     `<g class="spill"><ellipse cx="${CX * G}" cy="${GROUND * G}" rx="${n(HW_MAX * 1.6 * G)}" ry="${18 * G}" fill="url(#warm)"/></g>`
   // As Santa comes, the presents drop in under the tree one by one.
-  const gifts = GIFTS.map((g, i) => `<g class="gift${i}">${sprite(g.rows, g.colors, CX + g.x, GROUND - g.rows.length + 1)}</g>`).join('')
+  const gifts = `<g ${CELLS}>${GIFTS.map((g, i) => `<g class="gift${i}">${bare(sprite(g.rows, g.colors, CX + g.x, GROUND - g.rows.length + 1))}</g>`).join('')}</g>`
   const deco =
     gifts +
     lights +
@@ -995,14 +1094,23 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
     `</g></g>` +
     sprite(STAR_SPRITE, { '#': GOLD, c: STAR_HEART }, CX - 2, TIP - 2) +
     `</g>`
+  const door = doorway()
+  // All his poses share one scaled group, so they are drawn in cells.
+  const pose = (rows: string[], y = 0) => sprite(rows, PERSON, 0, y).replace(/^<g[^>]*>|<\/g>$/g, '')
   const person =
-    `<g class="who">` +
-    `<g class="p-stand">${sprite(P_STAND, PERSON)}</g><g class="p-a">${sprite(P_CLIMB_A, PERSON)}</g>` +
-    `<g class="p-b">${sprite(P_CLIMB_B, PERSON)}</g><g class="p-reach">${sprite(P_REACH, PERSON)}</g>` +
-    `<g class="carry"><circle cx="${4.5 * G}" cy="${4.5 * G}" r="${2 * G}" fill="url(#gold)"/><rect x="${4 * G}" y="${4 * G}" width="${G}" height="${G}" fill="${rgb(GOLD)}"/></g>` +
-    `</g>`
+    `<g class="who"><g ${CELLS}>` +
+    // Standing, his legs are their own piece: while he walks they give way to
+    // two stepping frames that take turns.
+    `<g class="p-stand"><g id="ps">${pose(P_STAND.slice(0, 7))}<g class="l0">${pose(P_STAND.slice(7), 7)}</g></g>` +
+    `<g class="lw"><g class="l1">${pose(['.rk.', '.k..'], 7)}</g><g class="l2">${pose(['.kr.', '..k.'], 7)}</g></g></g>` +
+    `<g class="p-back">${pose(P_BACK)}</g><g class="p-step">${pose(P_STEP)}</g><g class="p-a">${pose(P_CLIMB_A)}</g>` +
+    `<g class="p-b">${pose(P_CLIMB_B)}</g><g class="p-reach">${pose(P_REACH)}</g>` +
+    // The star in his raised hand: just right of the glove, then a row up, against the tip.
+    `<g class="hold"><use href="#cy" y="-4"/></g>` +
+    `<g class="carry"><g id="cy"><circle cx="4.5" cy="4.5" r="2" fill="url(#gold)"/><rect x="4" y="4" width="1" height="1" fill="${rgb(GOLD)}"/></g></g>` +
+    `</g></g>`
 
-  return { spill, deco, person, prints, css }
+  return { spill, deco, person, prints, door, css }
 }
 
 // ---------------------------------------------------------------- sleigh
@@ -1076,8 +1184,8 @@ const walkPoint = (t: number): [number, number] => {
   return [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2]
 }
 // When he sets out and reaches the ladder; when he leaves it and is home.
-const WALK_OUT: [number, number] = [0.4, 2]
-const WALK_HOME: [number, number] = [21, 22.6]
+const WALK_OUT: [number, number] = [SET_OFF, T(2)]
+const WALK_HOME: [number, number] = [T(21), AT_DOOR]
 // The walk in this many legs: his footprints show leg by leg behind him.
 const LEGS = 8
 
@@ -1112,7 +1220,7 @@ function cabin(elapsed: number): string {
       } else at(c, r, r % 3 === 0 ? WOOD_DARK : WOOD)
     }
   }
-  box(m - 1, m - 3, m + 1, m - 1, HUT_WINDOW)
+  box(m - 1, m - 5, m + 1, m - 3, HUT_WINDOW)
 
   // Log walls under the eave: two rows of log, a dark seam, log ends at the
   // corners.
@@ -1128,11 +1236,8 @@ function cabin(elapsed: number): string {
     at(c0 + 1, w0 + 2, HUT_WINDOW_LIT)
     for (let c = c0; c <= c0 + 3; c += 1) at(c, w0 + 5, HUT_SNOW)
   }
-  // The door in its frame, a wreath with a red bow on it.
-  for (let r = w0; r <= w0 + 6; r += 1) for (let c = m - 2; c <= m + 2; c += 1)
-    at(c, r, r === w0 || c === m - 2 || c === m + 2 ? HUT_FRAME : c === m - 1 ? HUT_DOOR_DARK : HUT_DOOR)
-  for (const c of [-1, 0, 1]) at(m + c, w0 + 2, WREATH)
-  at(m - 1, w0 + 3, WREATH); at(m, w0 + 3, RED); at(m + 1, w0 + 3, WREATH)
+  // The door is drawn with Santa's story (door() below), so he can pass
+  // through it behind its frame.
   // Snow drifted against the corners.
   const base = w0 + 6
   for (const [c, r] of [[-2, 0], [-1, 0], [0, 0], [1, 0], [-1, -1], [0, -1], [2 * m - 1, 0], [2 * m, 0], [2 * m + 1, 0], [2 * m + 2, 0], [2 * m, -1], [2 * m + 1, -1]] as [number, number][])
@@ -1161,6 +1266,48 @@ function cabin(elapsed: number): string {
     svg += `<rect class="smoke" style="animation-delay:${phase(i * 2.4, 7.2, elapsed)}s" x="${sx}" y="${sy}" width="${2 * G}" height="${2 * G}"/>`
 
   return `<g class="hut">${svg}</g>`
+}
+
+// ---------------------------------------------------------------- the cabin door
+// A tall door so Santa fits through it: a pale timber frame (jambs and a
+// lintel up into the gable), a dark leaf with a wreath, and behind it the
+// warm room, dark along the hinge side and the floor. Back to front: the
+// room with the open leaf seen edge on, Santa in the doorway, the room again
+// over the parts of him still deep inside, the half-open or shut leaf, the frame.
+// The frame always covers his right edge while he is in the doorway.
+const DOOR_FRAME: RGB = [196, 150, 100]
+const DOOR_LEAF: RGB = [96, 56, 40]
+const DOOR_SEAM: RGB = [66, 38, 30]
+const DOOR_TURNED: RGB = [62, 36, 28]
+const ROOM_DARK: RGB = [44, 24, 24]
+const ROOM: RGB = [196, 112, 58]
+const ROOM_LIT: RGB = [255, 196, 112]
+
+function doorway(): string {
+  const x = Math.round(HUT_X) + HUT_MID - 2 // the left jamb
+  const y = HUT_Y - 9 // the lintel
+  const pal: Record<string, RGB> = {
+    f: DOOR_FRAME, p: DOOR_LEAF, d: DOOR_SEAM, t: DOOR_TURNED, g: WREATH, b: RED, o: GOLD,
+    D: ROOM_DARK, r: ROOM, L: ROOM_LIT,
+  }
+  // Bare paths, so the pieces share one scaled group.
+  const at = (rows: string[], dx = 1, dy = 1) => sprite(rows, pal, x + dx, y + dy).replace(/^<g[^>]*>|<\/g>$/g, '')
+  const cells = '<g transform="scale(8)" fill="none" stroke-width="1">'
+  // The room, row by row: lit by the lamp up top, dark toward the floor, the
+  // sill lit at the door. Laid over Santa in three bands (hat, coat, legs), it
+  // hides whatever part of him is still deep inside.
+  const room = ['tLL', 'tLr', 'tLr', 'trr', 'trr', 'tDr', 'tDD', 'tDD', 'tLL']
+  const band = (r0: number, r1: number) => at(room.map((row, j) => (j < r0 || j > r1 ? '...' : row)))
+  return (
+    `<clipPath id="dop"><rect x="${(x + 1) * G}" y="${(y + 1) * G}" width="${3 * G}" height="${9 * G}"/></clipPath>` +
+    `${cells}<g class="dint">${at(room)}</g></g>` +
+    `<g clip-path="url(#dop)"><g class="sin"><g class="who"><g ${CELLS}><use href="#ps"/><g class="carry"><use href="#cy"/></g></g></g></g></g>` +
+    `${cells}<g class="dh">${band(0, 2)}</g><g class="dc">${band(3, 6)}</g><g class="dl">${band(7, 8)}</g>` +
+    `<g class="dhalf">${at(['tt', 'tp', 'tg', 'tg', 'tp', 'tp', 'tp', 'tp', 'tt'])}</g>` +
+    `<g class="dshut">${at(['ppp', 'pdp', 'ggg', 'gbg', 'pdp', 'pdo', 'pdp', 'pdp', 'pdp'])}</g>` +
+    at(['fffff', 'f...f', 'f...f', 'f...f', 'f...f', 'f...f', 'f...f', 'f...f', 'f...f', 'f...f'], 0, 0) +
+    `</g>`
+  )
 }
 
 // ---------------------------------------------------------------- the parked sleigh
@@ -1374,17 +1521,18 @@ function away(t: number): [number, number] {
 
 function landCss(): string {
   const at = (t: number) => landPct(t)
-  const x = (c: number) => `translate(${n(c * G)}px,0)`
+  const x = (c: number) => `translate(${n(c * G)}px)`
   const steps = [0, 0.25, 0.5, 0.75, 1]
     .map(u => `${at(ARRIVE + u * (STOP - ARRIVE))}{transform:${x(-RUN_IN * (1 - u) ** 2)}}`)
     .join('')
-  const xy = (c: number, h: number) => `translate(${n(c * G)}px,${n(-h * G)}px)`
+  const xy = (c: number, h: number) => (h ? `translate(${n(c * G)}px,${n(-h * G)}px)` : x(c))
   const times: number[] = []
   for (let t = 0; t < OUT_SECONDS; t += t < AMBLE ? 0.5 : 0.25) times.push(t)
   times.push(OUT_SECONDS - 0.01)
-  const leave = times.map(t => {
+  // Opacity holds at 1 from its arrival; the last frame before 100% says so again.
+  const leave = times.map((t, i) => {
     const [d, h] = away(t)
-    return `${at(TAKE_OFF + t)}{opacity:1;transform:${xy(d, h)}}`
+    return `${at(TAKE_OFF + t)}{${i === times.length - 1 ? 'opacity:1;' : ''}transform:${xy(d, h)}}`
   })
   const away_ = `${leave.join('')}100%{opacity:0;transform:${xy(...away(OUT_SECONDS))}}`
   // The shadow keeps to the snow, and fades as the sleigh climbs.
@@ -1501,10 +1649,11 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     flakes(0, 101) +
     (sleighAge !== undefined && sleighAge < SLEIGH_SECONDS ? sleigh(sleighAge) : '') +
     cabin(elapsed) +
+    tale.door +
     tale.prints +
     tale.spill +
     `<g class="shake">${STILL.tree}${ORNAMENTS}${settle.svg}${tale.deco}</g>` +
-    `<g class="cast">${STILL.ladder}${tale.person}</g>` +
+    `<g class="cast">${STILL.ladder}</g><g class="santa">${tale.person}</g>` +
     (sleighAge !== undefined && sleighAge < SLEIGH_SECONDS ? parkedSleigh(sleighAge) : '') +
     flakes(1, 202) +
     flakes(2, 303) +

@@ -10,7 +10,7 @@ A snowy winter scene behind your Claude Code conversation. In the desktop app, p
 
 ## What's different from the original
 
-- **Santa's visit**: about every 2 minutes Santa walks out of the log cabin, climbs a ladder and sets the star back on top of the tree, leaving presents behind. His footprints stay in the snow. Once the tree lights up he walks home, and Santa, the ladder, the presents and the footprints fade away, leaving only the lit tree.
+- **Santa's visit**: about every 2 minutes Santa walks out of the log cabin, climbs a ladder and sets the star back on top of the tree, leaving presents behind. His footprints stay in the snow. Once the tree lights up he walks home and goes back in through the cabin door, and the ladder, the presents and the footprints fade away, leaving only the lit tree.
 - **Sleigh**: about every 3 minutes Santa's sleigh and reindeer fly past the moon. 10 seconds later a reindeer pulls a sleigh in along the snow on the left, rests a while, then speeds up and lifts gently into the sky to the right.
 - **Scenery**: snowy peaks, a deep forest, a small lake with a decorated dock, and on the right a log cabin and a big tree. The cabin's windows are lit, lights twinkle along its roof, and smoke curls up from the chimney. The snowfield behind the conversation is left empty so the text stays easy to read.
 - **Snow**: falls more slowly than in the original. There are three levels: off, light and normal.
@@ -32,18 +32,18 @@ A big fir in front of the log cabin, on the right of the scene. Snow rests on th
 - **Lights**: five strings wound from the top down, each bulb twinkling warm gold on its own.
 - **Star**: Santa climbs the ladder and sets it on top. After that it glows softly, a faint halo and short rays that slowly breathe.
 
-### Santa sets the star (about 23 s)
+### Santa sets the star (about 28 s)
 
 It starts when the session starts, then about every 2 minutes, and right away when you type `/snow tree`.
 
 | When | What happens |
 | --- | --- |
-| 0–2 s | Santa steps out of the cabin door and walks to the ladder by the tree, leaving footprints. Four presents drop in under the tree one by one. |
-| 2–8 s | Santa carries the star up the ladder, rung by rung. |
-| About 9 s | He sets the star on top; it flares once, then keeps a soft glow. |
-| 10–14 s | The lights come on from the top down, and warm light spreads over the snow under the tree. |
-| 16–21 s | Santa climbs back down the ladder. |
-| 21–23 s | Santa follows his footprints home. Santa, the ladder, the presents and the footprints fade away, leaving only the lit tree. |
+| 0–4.4 s | The cabin door swings open on the warm room and Santa steps out, hat first. He shuts the door behind him, looks out at you for a moment, then walks to the ladder by the tree, leaving footprints. Four presents drop in under the tree one by one. |
+| 4.4–10 s | At the ladder he turns to it and takes the rails, puts a boot on the first rung, and climbs rung by rung with the star. |
+| 10–12 s | At the top he turns round, lifts the star to the tip and sets it; it flares once, then keeps a soft glow. |
+| 12–16 s | The lights come on from the top down, and warm light spreads over the snow under the tree. |
+| 18–23 s | He turns back to the ladder and climbs down. |
+| 23–28 s | Santa follows his footprints home. The door opens, he steps inside past the door frame, and the door shuts. The ladder, the presents and the footprints fade away, leaving only the lit tree. |
 
 ### Snow on the branches (every 80 s)
 
@@ -110,7 +110,7 @@ If the original let-it-snow is already installed, remove it first. Both plugins 
 | `/snow normal` | Normal snow (default) |
 | `/snow more` / `/snow less` | One level up or down |
 | `/snow off` | Stop the snow |
-| `/snow tree` | Santa comes and sets the star right now (about 23 s) |
+| `/snow tree` | Santa comes and sets the star right now (about 28 s) |
 | `/snow sleigh` | The sleigh flies past the moon right now, then runs in on the left, rests, and leaves into the sky to the right (about 55 s) |
 | `/snow night` | A snowy night, whatever the window's setting |
 | `/snow day` | An overcast winter day, whatever the window's setting |

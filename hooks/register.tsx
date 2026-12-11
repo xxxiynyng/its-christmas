@@ -33,7 +33,7 @@ const roughly = (ms: number) => Math.round(ms * (0.85 + Math.random() * 0.3))
 const HELP = [
   '❄ /snow commands',
   '  /snow sleigh    Santa and the reindeer fly past the moon, then run in at the left (about 55 s)',
-  '  /snow tree      Santa leaves presents and sets the star again (about 23 s)',
+  '  /snow tree      Santa leaves presents and sets the star again (about 28 s)',
   '  /snow           snow on or off, in the terminal and the desktop background',
   '  /snow light | normal | more | less   how hard and fast it snows',
   '  /snow night | day   a snowy night, or a pale winter day, whatever the window',
