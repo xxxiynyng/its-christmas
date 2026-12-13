@@ -11,12 +11,12 @@ A snowy winter scene behind your Claude Code conversation. In the desktop app, p
 ## What's different from the original
 
 - **Santa's visit**: about every 2 minutes Santa walks out of the log cabin, climbs a ladder and sets the star back on top of the tree, leaving presents behind. His footprints stay in the snow. Once the tree lights up he walks home and goes back in through the cabin door, and the ladder, the presents and the footprints fade away, leaving only the lit tree.
-- **Sleigh**: about every 3 minutes Santa's sleigh and reindeer fly past the moon. 10 seconds later a reindeer pulls a sleigh in along the snow on the left, rests a while, then speeds up and lifts gently into the sky to the right.
+- **Sleigh**: about every 3 minutes Santa's sleigh and reindeer fly past the moon. 2 seconds later a reindeer pulls a sleigh in along the snow on the left, rests for 7 seconds, then takes off after a short run and flies out into the sky to the right.
 - **Scenery**: snowy peaks, a deep forest, a small lake with a decorated dock, and on the right a log cabin and a big tree. The cabin's windows are lit, lights twinkle along its roof, and smoke curls up from the chimney. The snowfield behind the conversation is left empty so the text stays easy to read.
 - **Snow**: falls more slowly than in the original. There are three levels: off, light and normal.
-- **Night and day**: by default a dark window gets night and a light window gets an overcast winter day. A command can pin either one.
+- **Night and day**: a snowy night by default, whatever the window. A command can switch to an overcast winter day, or follow the window (night in a dark one, day in a light one).
 - **Skating, by day only**: in daylight the lake freezes into pale blue ice, edged with a rim of snow, and a little girl in a red hooded coat skates on it. She pushes off, glides a long way on one skate, rests and looks around, twirls once and nearly falls once, over and over (about 60 s).
-- **Glass behind the conversation**: a thin pale tint with no blur, so the pixel art stays crisp.
+- **Glass behind the conversation**: almost clear and unblurred, so the pixel art stays crisp. `/snow blur` blurs the scene if the text is hard to read.
 
 | The sleigh at night | An overcast winter day, skating on the frozen lake |
 | --- | --- |
@@ -55,7 +55,7 @@ The tree and its lights show in both night and day. When the scene is redrawn, t
 
 ## The sleigh (about 35 s)
 
-It comes about every 3 minutes during a session, and right away when you type `/snow sleigh`.
+It comes when the session starts, then about every 3 minutes, and right away when you type `/snow sleigh`. If the window opened too late to see the start, your first message plays it again.
 
 ![A reindeer and sleigh resting on the snow](docs/scene-night-sleigh-rest.png)
 
@@ -114,12 +114,13 @@ If the original let-it-snow is already installed, remove it first. Both plugins 
 | `/snow off` | Stop the snow |
 | `/snow tree` | Santa comes and sets the star right now (about 28 s) |
 | `/snow sleigh` | The sleigh flies past the moon right now, then runs in on the left, rests, and leaves into the sky to the right (about 35 s) |
-| `/snow night` | A snowy night, whatever the window's setting |
+| `/snow night` | A snowy night, whatever the window's setting (default) |
 | `/snow day` | An overcast winter day, whatever the window's setting |
-| `/snow auto` | Night in a dark window, day in a light one (default) |
+| `/snow auto` | Night in a dark window, day in a light one |
+| `/snow blur` (`on` / `off`) | Blur the scene behind the conversation (off by default) |
 | `/snow help` | List the commands |
 
-Your snow level and night or day setting carry over to the next session.
+Your snow level, night or day setting and blur setting carry over to the next session.
 
 ## Terminal
 
