@@ -186,18 +186,15 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // The window can open well after the session starts, so the opening is over
-  // before anyone sees it: at the first message, play it again.
+  // A new window can show the scene late, after the opening has gone by (however
+  // soon the first message came): at the first message, always play it again.
   on('prompt.submit', async ($, e, next) => {
     if (!isFirstSent) {
       isFirstSent = true
       const now = await $.clock.now()
-
-      if (now - sessionStartMs > 10_000) {
-        await update($, storyAt, () => now)
-        await update($, sleighAt, () => now)
-        for (const act of ACTS) dueMs[act] = now + roughly(AUTO_MS[act])
-      }
+      await update($, storyAt, () => now)
+      await update($, sleighAt, () => now)
+      for (const act of ACTS) dueMs[act] = now + roughly(AUTO_MS[act])
     }
 
     return next(e)

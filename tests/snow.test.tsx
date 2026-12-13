@@ -214,7 +214,7 @@ test('an engine that cannot pin the window still gets the look', async ($, on) =
   expect(JSON.stringify(sets[sets.length - 1])).not.toContain('overrideColorScheme')
 })
 
-test('the first message plays the opening again when it was missed', async ($, on) => {
+test('the first message plays the opening again', async ($, on) => {
   let now = 1_000_000
   engine(on, [], true, () => now)
   on('prompt.submit', (_, e) => ({ text: e.text }))
@@ -233,9 +233,9 @@ test('the first message plays the opening again when it was missed', async ($, o
     return String(svg?.props.source).includes('class="fly"')
   }
 
-  now += 90_000
-  expect(await hasSleigh()).toBe(false)
+  now += 5_000
   await $.prompt.submit({ text: 'hi', wait: false, origin: { kind: 'composer' } })
+  now += 32_000
   expect(await hasSleigh()).toBe(true)
   now += 90_000
   await $.prompt.submit({ text: 'again', wait: false, origin: { kind: 'composer' } })

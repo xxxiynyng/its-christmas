@@ -92,7 +92,7 @@ The tree and its lights show in both night and day. When the scene is redrawn, t
 
 ## The sleigh (about 35 s)
 
-It comes when the session starts, then about every 3 minutes, and right away when you type `/snow sleigh`. If the window opened too late to see the start, your first message plays it again.
+It comes when the session starts, then about every 3 minutes, and right away when you type `/snow sleigh`. Your first message always plays it again, so a window that opened late doesn't miss it.
 
 ![A reindeer and sleigh resting on the snow](docs/scene-night-sleigh-rest.png)
 
