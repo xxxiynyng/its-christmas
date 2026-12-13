@@ -24,6 +24,43 @@ A snowy winter scene behind your Claude Code conversation. In the desktop app, p
 
 *These pictures show the backdrop on its own. In the app, the conversation sits on top of it.*
 
+## How the mood was made
+
+No picture files are pasted in: the whole scene is drawn by code, pixel by pixel as SVG rectangles. It was built in conversation with Claude Code, watching moving previews and keeping only what looked right.
+
+### The rules we followed
+
+- **The text comes first.** The middle, where the conversation sits, is left as open snow; the things to look at are on the left (lake) and right (cabin and tree).
+- **Keep the pixels crisp.** The glass behind the conversation is almost clear, with no blur.
+- **A few warm points in a cold night.** Against the navy sky and blue snow, only the windows, the dock lantern and the tree lights glow yellow.
+- **Visits, not constant motion.** Santa and the sleigh come and go; the rest of the time there is only snow and twinkling.
+- **Gentle sparkle.** The star breathes slowly and the snow falls slowly. There is no blizzard level.
+- **Smooth.** Snow and stars, which move across the whole picture, step at 20 frames a second to avoid stalls.
+
+### Colors
+
+| Used for | Color |
+| --- | --- |
+| Night sky (top → bottom) | `#121E48` → `#3E5696` |
+| Moon | `#FAE6A8` |
+| Warmth of windows and lantern | `#FFBC68` |
+| Star and sparkles | `#FFCE68` |
+| Santa's red | `#BA2C2C` |
+| App accent (your message's border) | holly red `#B3263A` |
+| Success | pine green `#2E8B57` |
+
+### Sound
+
+A low wind through the pines and now and then a far-off sleigh bell, kept quiet enough to play for hours. It plays only after you press the speaker button.
+
+### Layout of the code
+
+| File | What it does |
+| --- | --- |
+| `hooks/scene.ts` | Draws and animates the scene |
+| `hooks/look.ts` | App colors, the glass, message style and sounds |
+| `hooks/register.tsx` | When Santa and the sleigh come, the `/snow` command, saved settings |
+
 ## The tree
 
 A big fir in front of the log cabin, on the right of the scene. Snow rests on the tips of its four tiers of branches, and the trunk shows below the lowest ones.
