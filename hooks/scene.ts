@@ -264,6 +264,18 @@ function spans(name: string, on: [number, number][], rest: 0 | 1): string {
 // Where an infinite animation stands `elapsed` seconds in.
 const phase = (offset: number, period: number, elapsed: number) => n(-(((offset + elapsed) % period) + period) % period)
 
+// The snow and the stars cover the whole picture, so each time one of them moves
+// the browser has to draw the whole picture again. Moving every display frame
+// (60 or 120 a second) is more than a big backdrop can keep up with: frames get
+// late and the motion stalls. So they move in steps on one shared clock, FPS
+// times a second, every step landing on the same tick: a steady rate the
+// machine can hold. A divisor of 60 and 120 (20, 30, 60) keeps the beat even.
+const FPS = 20
+const ticks = (seconds: number) => Math.max(1, Math.round(seconds * FPS))
+const onTick = (seconds: number) => n(ticks(seconds) / FPS)
+// `phase`, rounded to a tick so the delay keeps every group on the same beat.
+const tickPhase = (offset: number, period: number, elapsed: number) => n(-Math.round((((offset + elapsed) % period) + period) % period * FPS) / FPS)
+
 // ---------------------------------------------------------------- layout
 
 const GROUND = Math.round(PH * 0.84) // 105
@@ -927,15 +939,19 @@ function snowLayer(layer: SnowLayer, elapsed: number, seed: number, weather: Wea
       const y = Math.floor(random() * PH)
       d += `M${x} ${y}h1v1h-1zM${x - shift} ${y - PH}h1v1h-1z`
     }
-    const fall = n((layer.fall / weather.speed) * (0.85 + random() * 0.3))
-    const sway = n(5 + random() * 4)
+    const fall = onTick((layer.fall / weather.speed) * (0.85 + random() * 0.3))
+    const sway = onTick(5 + random() * 4)
+    // Both move in steps of one tick (the sway goes to and fro in a straight line,
+    // a hair a step: too small to see), each with its own delay to stay out of step.
     out +=
-      `<g class="fall" style="animation-name:fall${shift};animation-duration:${fall}s;animation-delay:${phase(random() * fall, fall, elapsed)}s">` +
-      `<g class="sway sw${layer.drift}" style="animation-duration:${sway}s;animation-delay:${phase(random() * sway, sway, elapsed)}s">` +
+      `<g class="fall" style="animation:fall${shift} ${fall}s steps(${ticks(fall)}) ${tickPhase(random() * fall, fall, elapsed)}s infinite">` +
+      `<g style="animation:sw${layer.drift} ${sway}s steps(${ticks(sway)}) ${tickPhase(random() * sway, sway, elapsed)}s infinite alternate">` +
       `<path transform="scale(${G})" d="${d}"/></g></g>`
   }
 
-  return `<g class="snow" opacity="${layer.alpha}">${out}</g>`
+  // fill-opacity, not opacity: a group's opacity makes the browser draw the group
+  // on its own full-size sheet and blend it back, every frame, for each layer.
+  return `<g class="snow" fill-opacity="${layer.alpha}">${out}</g>`
 }
 
 // ---------------------------------------------------------------- the tree story
@@ -1588,8 +1604,9 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `.star,.moon,.mw,.sh0,.sh1,.rp0,.rp1{display:none}.ice,.skate{display:inline}` +
     PEAK_CSS('day') +
     `.day{display:inline;fill:rgb(150,176,210);opacity:.42;mix-blend-mode:screen}}` +
-    `.star{animation:tw ease-in-out infinite alternate}.s0{animation-duration:2.4s}.s1{animation-duration:3.3s}.s2{animation-duration:4.1s}.s3{animation-duration:5.2s}` +
-    `.fall{animation:fall linear infinite}.sway{animation:ease-in-out infinite alternate}.sw1{animation-name:sw1}.sw2{animation-name:sw2}.sw3{animation-name:sw3}` +
+    // The stars brighten and dim in six steps, each a whole number of ticks long
+    // (fill-opacity again, so a star group needs no sheet of its own).
+    `.star{animation:st steps(6) infinite alternate}@keyframes st{from{fill-opacity:.3}to{fill-opacity:1}}.s0{animation-duration:2.4s}.s1{animation-duration:3.6s}.s2{animation-duration:4.2s}.s3{animation-duration:5.4s}` +
     `.twinkle{animation:twinkle ease-in-out infinite alternate}` +
     `.flip-a{animation:flip-a .8s step-end infinite}.flip-b{animation:flip-b .8s step-end infinite}.fast{animation-duration:.29s}` +
     `.fly{animation:fly ${FLY_SECONDS}s linear both}` +
