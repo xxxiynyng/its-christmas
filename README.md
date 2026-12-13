@@ -53,7 +53,7 @@ After the story, snow builds up on the branches in four steps. Once it's full, t
 
 The tree and its lights show in both night and day. When the scene is redrawn, the story and the twinkling pick up where they left off.
 
-## The sleigh (about 55 s)
+## The sleigh (about 35 s)
 
 It comes about every 3 minutes during a session, and right away when you type `/snow sleigh`.
 
@@ -61,10 +61,10 @@ It comes about every 3 minutes during a session, and right away when you type `/
 
 | When | What happens |
 | --- | --- |
-| 0–20 s | Santa's sleigh and three reindeer cross the sky by the moon, from left to right. |
-| 30–34 s | A reindeer pulls a sleigh loaded with presents in from off the left edge and stops on the snow. |
-| 34–45 s | It rests on the snow in front of the lake. |
-| 45–53 s | The reindeer starts running again, faster and faster, and after a short run lifts off at about 10 degrees, passes in front of the tree and flies out past the right edge. Once it's in the air, a sparkle trail follows the sleigh. |
+| 0–15 s | Santa's sleigh and three reindeer cross the sky by the moon, from left to right. |
+| 17–20 s | A reindeer pulls a sleigh loaded with presents in from off the left edge and stops on the snow. |
+| 20–27 s | It rests on the snow in front of the lake. |
+| 27–35 s | The reindeer starts running again, faster and faster, and after one second lifts off at about 14 degrees, passes in front of the tree and flies out past the right edge. Once it's in the air, a sparkle trail follows the sleigh. |
 
 ## Skating on the frozen lake (by day, about 60 s)
 
@@ -113,7 +113,7 @@ If the original let-it-snow is already installed, remove it first. Both plugins 
 | `/snow more` / `/snow less` | One level up or down |
 | `/snow off` | Stop the snow |
 | `/snow tree` | Santa comes and sets the star right now (about 28 s) |
-| `/snow sleigh` | The sleigh flies past the moon right now, then runs in on the left, rests, and leaves into the sky to the right (about 55 s) |
+| `/snow sleigh` | The sleigh flies past the moon right now, then runs in on the left, rests, and leaves into the sky to the right (about 35 s) |
 | `/snow night` | A snowy night, whatever the window's setting |
 | `/snow day` | An overcast winter day, whatever the window's setting |
 | `/snow auto` | Night in a dark window, day in a light one (default) |

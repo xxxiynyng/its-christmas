@@ -10,13 +10,18 @@ const STORE_LEVEL = 'level'
 const STORE_LAST = 'lastLevel'
 const STORE_HINT = 'fullscreenHintShown'
 const STORE_SKY = 'sky'
+const STORE_BLUR = 'blur'
+// How far the backdrop blurs behind the conversation when blur is on, in points.
+const BLUR_PX = 14
 
 // How hard it snows in the terminal; the person's choice is kept in $.store.
 const level = atom({ plugin: 'let-it-snow', key: 'level' } as const, 'normal' as SnowLevel)
 // The level `/snow` with no word brings back after `off`.
 const lastLevel = atom({ plugin: 'let-it-snow', key: 'lastLevel' } as const, 'normal' as SnowLevel)
 // Night or day behind the conversation, as /snow day, night or auto last set it.
-const sky = atom({ plugin: 'let-it-snow', key: 'sky' } as const, 'auto' as Sky)
+const sky = atom({ plugin: 'let-it-snow', key: 'sky' } as const, 'night' as Sky)
+// Whether the backdrop blurs behind the conversation (/snow blur), night and day alike.
+const blur = atom({ plugin: 'let-it-snow', key: 'blur' } as const, false)
 // When /snow sleigh last sent the sleigh across the sky (ms since the epoch; 0: never).
 const sleighAt = atom({ plugin: 'let-it-snow', key: 'sleighAt' } as const, 0)
 // When /snow tree last started the tree story over (ms since the epoch; 0: at session start).
@@ -32,12 +37,13 @@ const roughly = (ms: number) => Math.round(ms * (0.85 + Math.random() * 0.3))
 // What /snow help shows.
 const HELP = [
   '❄ /snow commands',
-  '  /snow sleigh    Santa and the reindeer fly past the moon, then run in at the left (about 55 s)',
+  '  /snow sleigh    Santa and the reindeer fly past the moon, then run in at the left (about 35 s)',
   '  /snow tree      Santa leaves presents and sets the star again (about 28 s)',
   '  /snow           snow on or off, in the terminal and the desktop background',
   '  /snow light | normal | more | less   how hard and fast it snows',
-  '  /snow night | day   a snowy night, or a pale winter day, whatever the window',
-  '  /snow auto      night in a dark window, day in a light one (the default)',
+  '  /snow night | day   a snowy night (the default), or a pale winter day, whatever the window',
+  '  /snow auto      night in a dark window, day in a light one',
+  '  /snow blur [on|off]   blur the scene behind the conversation, night and day (no word: toggle)',
   'By themselves, about every 2 min Santa sets the star again and about every',
   '3 min the sleigh flies past.',
 ].join('\n')
@@ -60,10 +66,14 @@ function isSky(value: unknown): value is Sky {
 // the window to be light or dark, so the words read over the veil; an engine that
 // does not know that member refuses the set, and the next shape goes without it,
 // as an older one goes without sound and style.
-export function looksFor(to: Sky): ThemeSetArgs[] {
+export function looksFor(to: Sky, isBlurred = false): ThemeSetArgs[] {
   const extras = { sound: SOUND, style: STYLE }
-  if (to === 'auto') return [{ ...LOOK, ...extras }, LOOK]
-  const look = { ...LOOK, backdrop: { ...LOOK.backdrop, glass: to === 'day' ? GLASS_LIGHT : GLASS_DARK } } as ThemeSetArgs
+  const px = isBlurred ? BLUR_PX : 0
+  if (to === 'auto') {
+    const auto = { ...LOOK, backdrop: { ...LOOK.backdrop, glass: { ...GLASS_LIGHT, blur: px } } } as ThemeSetArgs
+    return [{ ...auto, ...extras }, auto]
+  }
+  const look = { ...LOOK, backdrop: { ...LOOK.backdrop, glass: { ...(to === 'day' ? GLASS_LIGHT : GLASS_DARK), blur: px } } } as ThemeSetArgs
   const pinned = { ...look, ...extras, overrideColorScheme: to === 'day' ? 'light' : 'dark' } as ThemeSetArgs
 
   return [pinned, { ...look, ...extras }, look]
@@ -71,9 +81,9 @@ export function looksFor(to: Sky): ThemeSetArgs[] {
 
 type Painter = { theme: { set(args: ThemeSetArgs): Promise<unknown> }; ui: { log(line: string): void } }
 
-async function paint($: Painter, to: Sky): Promise<void> {
+async function paint($: Painter, to: Sky, isBlurred = false): Promise<void> {
   let last: unknown
-  for (const args of looksFor(to)) {
+  for (const args of looksFor(to, isBlurred)) {
     try {
       await $.theme.set(args)
 
@@ -118,10 +128,14 @@ function isLevel(value: unknown): value is SnowLevel {
 export const register: Register = on => {
   // Whether this load has already weighed the fullscreen hint.
   let isHintChecked = false
+  // Whether this load has had its first message.
+  let isFirstSent = false
 
   on('session.start', async ($, e, next) => {
     sessionStartMs = await $.clock.now()
     for (const act of ACTS) dueMs[act] = sessionStartMs + roughly(AUTO_MS[act])
+    // Everything at once from the start: the sleigh flies while Santa does the tree.
+    await update($, sleighAt, () => sessionStartMs)
 
     // Once a second: bring back the acts that come by themselves, each on its own time.
     $.clock.every(1000, async () => {
@@ -147,13 +161,15 @@ export const register: Register = on => {
       await update($, lastLevel, () => storedLast)
     }
     const storedSky = await $.store.get(STORE_SKY)
-    const startSky: Sky = isSky(storedSky) ? storedSky : 'auto'
+    const startSky: Sky = isSky(storedSky) ? storedSky : 'night'
     await update($, sky, () => startSky)
+    const startBlur = (await $.store.get(STORE_BLUR)) === true
+    await update($, blur, () => startBlur)
 
     await $.command.register({
       name: 'snow',
       description: 'Snow and the winter scene: sleigh, tree, night or day, how hard it snows (terminal and desktop), or help',
-      argumentHint: '[sleigh|tree|night|day|auto|help|off|light|normal|more|less]',
+      argumentHint: '[sleigh|tree|night|day|auto|blur|help|off|light|normal|more|less]',
     })
 
     // While building: the line that would stop Desktop painting the look.
@@ -165,10 +181,29 @@ export const register: Register = on => {
 
     // Sound and style are newer than colors and scenes: an older build refuses
     // the whole set, so paint falls back to the look without them.
-    await paint($, startSky)
+    await paint($, startSky, startBlur)
 
     return next(e)
   })
+
+  // The window can open well after the session starts, so the opening is over
+  // before anyone sees it: at the first message, play it again.
+  on('prompt.submit', async ($, e, next) => {
+    if (!isFirstSent) {
+      isFirstSent = true
+      const now = await $.clock.now()
+
+      if (now - sessionStartMs > 10_000) {
+        await update($, storyAt, () => now)
+        await update($, sleighAt, () => now)
+        for (const act of ACTS) dueMs[act] = now + roughly(AUTO_MS[act])
+      }
+    }
+
+    return next(e)
+  })
+    // Snow never holds up a message: on a failure, send it on.
+    .catch(($, e, next) => next(e))
 
   on('command.run', { command: 'snow' }, async ($, e) => {
     const word = e.args.trim().toLowerCase()
@@ -190,10 +225,19 @@ export const register: Register = on => {
 
       return { text: '🎄 Santa is heading for the ladder to set the star again.' }
     }
+    if (word === 'blur' || word === 'blur on' || word === 'blur off') {
+      const was = await read($, blur)
+      const isOn = word === 'blur on' ? true : word === 'blur off' ? false : !was
+      await update($, blur, () => isOn)
+      await $.store.set(STORE_BLUR, isOn)
+      await paint($, await read($, sky), isOn)
+
+      return { text: isOn ? '🌫 Blur on: the scene softens behind the conversation, night and day.' : '✨ Blur off: the pixel art stays crisp.' }
+    }
     if (isSky(word)) {
       await update($, sky, () => word)
       await $.store.set(STORE_SKY, word)
-      await paint($, word)
+      await paint($, word, await read($, blur))
 
       return {
         text:

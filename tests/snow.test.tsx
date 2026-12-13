@@ -26,7 +26,7 @@ const BAND = {
   },
 } as const
 
-function engine(on: On, sets: unknown[], canPin = true) {
+function engine(on: On, sets: unknown[], canPin = true, now = () => 1_000_000) {
   // Nothing sits beneath the mod: each hook here stands for the engine.
   on('command.register', () => ({ value: { command: 'snow' } }))
   on('store.get', () => ({ value: undefined }))
@@ -41,7 +41,7 @@ function engine(on: On, sets: unknown[], canPin = true) {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('command.run', () => ({ text: '' }))
   // The scene reads the clock to keep its story and snow in step across redraws.
-  on('clock.now', () => ({ value: 1_000_000 }))
+  on('clock.now', () => ({ value: now() }))
   on('clock.every', () => ({ value: undefined }))
 }
 
@@ -146,8 +146,9 @@ test('/snow sleigh and tree each bring their part onto the backdrop', async ($, 
     return String(svg?.props.source)
   }
 
-  const quiet = await scene()
-  expect(quiet.includes('class="fly"')).toBe(false)
+  // The sleigh is already in the air when the session starts.
+  const first = await scene()
+  expect(first.includes('class="fly"')).toBe(true)
 
   expect((await $.command.run(command('help'))).text).not.toContain('ghosts')
   await $.command.run(command('sleigh'))
@@ -182,9 +183,9 @@ test('/snow night, day and auto pin the scene and the window, or follow the wind
   }
   const lastSet = () => JSON.stringify(sets[sets.length - 1])
 
-  // By default the scene follows the window, and nothing pins it.
-  expect(await scene()).toContain('@media (prefers-color-scheme: light){')
-  expect(lastSet()).not.toContain('overrideColorScheme')
+  // By default it is a snowy night, whatever the window.
+  expect(await scene()).toContain('@media not all{')
+  expect(lastSet()).toContain('"overrideColorScheme":"dark"')
 
   expect((await $.command.run(command('day'))).text).toContain('day')
   expect(await scene()).toContain('@media all{')
@@ -211,4 +212,32 @@ test('an engine that cannot pin the window still gets the look', async ($, on) =
   await $.command.run(command('night'))
   expect(JSON.stringify(sets[sets.length - 1])).toContain('rgb(13,22,32)')
   expect(JSON.stringify(sets[sets.length - 1])).not.toContain('overrideColorScheme')
+})
+
+test('the first message plays the opening again when it was missed', async ($, on) => {
+  let now = 1_000_000
+  engine(on, [], true, () => now)
+  on('prompt.submit', (_, e) => ({ text: e.text }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const hasSleigh = async () => {
+    const ui = await $.ui.mount({
+      plugin: 'let-it-snow',
+      surface: 'desktop',
+      component: 'Backdrop',
+      requestId: 'backdrop',
+      props: { scene: 'snowy-night', plugin: 'let-it-snow', glass: false },
+    })
+    const svg = await ui.find({ type: 'Svg' })
+    await ui.unmount()
+
+    return String(svg?.props.source).includes('class="fly"')
+  }
+
+  now += 90_000
+  expect(await hasSleigh()).toBe(false)
+  await $.prompt.submit({ text: 'hi', wait: false, origin: { kind: 'composer' } })
+  expect(await hasSleigh()).toBe(true)
+  now += 90_000
+  await $.prompt.submit({ text: 'again', wait: false, origin: { kind: 'composer' } })
+  expect(await hasSleigh()).toBe(false)
 })

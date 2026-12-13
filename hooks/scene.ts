@@ -294,9 +294,15 @@ const OFF_X = LADDER_CX - 12
 const MOON_AT: [number, number, number] = [34, 24, 6]
 // How tall the mountains stand, against their first design.
 const MOUNTAIN_SCALE = 0.9
+// What a window always shows from side to side: the parked sleigh and the moon
+// at the left, the whole tree at the right. The view is a square that keeps its
+// foot, so a window shape only changes how much sky shows above.
+const VIEW_X = 6
+const VIEW_W = 200
+const VIEW_TOP = VH - VIEW_W * G
 // How many cells the moon comes down from each window shape up: the wider the
 // window, the more of the sky's top is cut off.
-const MOON_DOWN: [string, number][] = [['5/2', 7], ['27/10', 14], ['29/10', 22], ['16/5', 24]]
+const MOON_DOWN: [string, number][] = [['2/1', 8], ['11/5', 16], ['12/5', 22], ['13/5', 27]]
 
 // Four tiers, each [top, bottom, width] as fractions of the tree.
 const TIERS: [number, number, number][] = [[0, 0.3, 0.44], [0.16, 0.5, 0.66], [0.36, 0.72, 0.86], [0.56, 0.9, 1]]
@@ -1332,7 +1338,7 @@ function doorway(): string {
 
 // Facing right, the way the sleigh crossed the sky: it runs in along the snow
 // from the left edge, the sleigh at the back, the reindeer in front.
-const PARK_X = 9
+const PARK_X = 6
 const PARK_FEET = 112
 const flip = (rows: string[]) => rows.map(r => [...r].reverse().join(''))
 const REINDEER = [
@@ -1507,21 +1513,23 @@ const ICE_STREAKS = iceStreaks()
 const STARS = starField()
 // The sleigh's visit: it crosses the sky, then runs in along the snow from
 // the left edge and stops at the left, clear of the chat in the middle.
-const FLY_SECONDS = 20
-const ARRIVE = FLY_SECONDS + 10 // 10 s after it left the sky, it comes in past the left edge
-const STOP = ARRIVE + 4 // it has slowed to a halt
+const FLY_SECONDS = 15
+// It is out of sight for 5 s: it leaves the view about 1.5 s before its flight
+// ends, and its nose shows about 1 s into the run in.
+const ARRIVE = FLY_SECONDS + 2
+const STOP = ARRIVE + 3 // it has slowed to a halt
 const RUN_IN = 60 // cells it runs in from, left of its spot
 // It waits there, then sets off slowly to the right, picks up speed, and once
 // well under way leaves the snow and climbs gently (about 10 degrees) out of the picture.
-const TAKE_OFF = STOP + 11
+const TAKE_OFF = STOP + 7
 const RUN_OUT = X1 + 4 - PARK_X // cells from its spot to past the right edge
 const AMBLE = 2 // seconds at an easy pace first
 const PACE = 8 // cells a second, that easy pace
 const SPEED_UP = 6 // seconds from there to past the right edge
 const AMBLED = PACE * (AMBLE - 0.5) // cells covered by then (half a second to get going)
 const ACCEL = (2 * (RUN_OUT - AMBLED - PACE * SPEED_UP)) / SPEED_UP ** 2 // cells a second, every second
-const LIFT = AMBLED + 14 // cells it runs on the snow before it rises
-const CLIMB = Math.tan((10 * Math.PI) / 180)
+const LIFT = PACE / 2 // cells it runs on the snow before it rises
+const CLIMB = Math.tan((14 * Math.PI) / 180)
 const OUT_SECONDS = AMBLE + SPEED_UP
 export const SLEIGH_SECONDS = TAKE_OFF + OUT_SECONDS
 
@@ -1627,7 +1635,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `@media (prefers-reduced-motion: reduce){*{animation:none!important}.flip-b,.fly,.land,.lsh,.push,.coast,.back{display:none}.still{opacity:1}}`
 
   const defs =
-    `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${skyStops}</linearGradient>` +
+    `<defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${GROUND * G}">${skyStops}</linearGradient>` +
     `<radialGradient id="moon"><stop offset="0" stop-color="${rgb(MOON)}" stop-opacity=".2"/><stop offset="1" stop-color="${rgb(MOON)}" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="warm"><stop offset="0" stop-color="${rgb(WARM)}" stop-opacity=".38"/><stop offset="1" stop-color="${rgb(WARM)}" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="gold"><stop offset="0" stop-color="${rgb(GOLD)}" stop-opacity=".6"/><stop offset="1" stop-color="${rgb(GOLD)}" stop-opacity="0"/></radialGradient>` +
@@ -1645,11 +1653,11 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
   const moonDown = MOON_DOWN.map(([ratio, cells]) => `@media (min-aspect-ratio:${ratio}){.moon{transform:translate(0,${cells * G}px)}}`).join('')
 
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${X0 * G} 0 ${SPAN * G} ${VH}" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW_X * G} ${VIEW_TOP} ${VIEW_W * G} ${VIEW_W * G}" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">` +
     `<style>${css}${moonDown}</style>` +
     defs +
-    `<rect x="${X0 * G}" width="${SPAN * G}" height="${GROUND * G}" fill="url(#sky)"/>` +
-    STARS +
+    `<rect x="${X0 * G}" y="${VIEW_TOP}" width="${SPAN * G}" height="${GROUND * G - VIEW_TOP}" fill="url(#sky)"/>` +
+    `<g id="st">${STARS}</g><use href="#st" y="${-60 * G}"/>` +
     `<g class="moon"><circle cx="${(mx + 0.5) * G}" cy="${(my + 0.5) * G}" r="${mr * 4 * G}" fill="url(#moon)" shape-rendering="auto"/>${STILL.moon}</g>` +
     STILL.mountains +
     `<rect x="${X0 * G}" y="${MIST_TOP * G}" width="${SPAN * G}" height="${(SHORE - MIST_TOP) * G}" fill="url(#mist)"/>` +
@@ -1661,7 +1669,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `<g class="ice"><path d="${STILL.ice}"/><path class="ice-e" d="${STILL.iceEdge}"/><path class="ice-l" d="${STILL.iceLip}"/><g class="ice-s">${ICE_STREAKS}</g></g>` +
     STILL.lights +
     `<circle cx="${(LANTERN[0] + 0.5) * G}" cy="${(LANTERN[1] + 1) * G}" r="${7 * G}" fill="url(#warm)" shape-rendering="auto"/>` +
-    `<rect class="day" x="${X0 * G}" width="${SPAN * G}" height="${H}"/>` +
+    `<rect class="day" x="${X0 * G}" y="${VIEW_TOP}" width="${SPAN * G}" height="${H - VIEW_TOP}"/>` +
     skaters(elapsed) +
     flakes(0, 101) +
     (sleighAge !== undefined && sleighAge < SLEIGH_SECONDS ? sleigh(sleighAge) : '') +
