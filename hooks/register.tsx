@@ -15,7 +15,7 @@ const STORE_BLUR = 'blur'
 const BLUR_PX = 10
 // With blur on, a veil goes under it too: blur alone leaves the scene's edges and
 // stars showing through the words. Night needs more veil than day.
-const BLUR_VEIL = { light: 0.6, dark: 0.72 }
+const BLUR_VEIL = { light: 0.6, dark: 0.65 }
 
 // How hard it snows in the terminal; the person's choice is kept in $.store.
 const level = atom({ plugin: 'let-it-snow', key: 'level' } as const, 'normal' as SnowLevel)
