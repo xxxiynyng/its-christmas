@@ -12,7 +12,10 @@ const STORE_HINT = 'fullscreenHintShown'
 const STORE_SKY = 'sky'
 const STORE_BLUR = 'blur'
 // How far the backdrop blurs behind the conversation when blur is on, in points.
-const BLUR_PX = 14
+const BLUR_PX = 10
+// With blur on, a veil goes under it too: blur alone leaves the scene's edges and
+// stars showing through the words. Night needs more veil than day.
+const BLUR_VEIL = { light: 0.6, dark: 0.72 }
 
 // How hard it snows in the terminal; the person's choice is kept in $.store.
 const level = atom({ plugin: 'let-it-snow', key: 'level' } as const, 'normal' as SnowLevel)
@@ -69,11 +72,12 @@ function isSky(value: unknown): value is Sky {
 export function looksFor(to: Sky, isBlurred = false): ThemeSetArgs[] {
   const extras = { sound: SOUND, style: STYLE }
   const px = isBlurred ? BLUR_PX : 0
+  const veil = (g: typeof GLASS_LIGHT, side: 'light' | 'dark') => (isBlurred ? { ...g, blur: px, opacity: BLUR_VEIL[side] } : { ...g, blur: px })
   if (to === 'auto') {
-    const auto = { ...LOOK, backdrop: { ...LOOK.backdrop, glass: { ...GLASS_LIGHT, blur: px } } } as ThemeSetArgs
+    const auto = { ...LOOK, backdrop: { ...LOOK.backdrop, glass: veil(GLASS_LIGHT, 'light') } } as ThemeSetArgs
     return [{ ...auto, ...extras }, auto]
   }
-  const look = { ...LOOK, backdrop: { ...LOOK.backdrop, glass: { ...(to === 'day' ? GLASS_LIGHT : GLASS_DARK), blur: px } } } as ThemeSetArgs
+  const look = { ...LOOK, backdrop: { ...LOOK.backdrop, glass: to === 'day' ? veil(GLASS_LIGHT, 'light') : veil(GLASS_DARK, 'dark') } } as ThemeSetArgs
   const pinned = { ...look, ...extras, overrideColorScheme: to === 'day' ? 'light' : 'dark' } as ThemeSetArgs
 
   return [pinned, { ...look, ...extras }, look]
