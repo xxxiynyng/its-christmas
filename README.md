@@ -152,6 +152,8 @@ claude plugin install let-it-snow --marketplace xxxiynyng/its-christmas
 
 In the desktop app, where `/plugin` doesn't run: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `xxxiynyng/its-christmas`, then **Add plugin**.
 
+**After installing, quit the Claude app completely (⌘Q on a Mac) and open it again**, then start a new session in the Code tab. Until then you may see only the red border, without the scene. If the scene still doesn't show on a Mac, turn off **Reduce transparency** and **Increase contrast** in System Settings → Accessibility → Display, then restart the app.
+
 If the original let-it-snow is already installed, remove it first. Both plugins have the same name.
 
 ## Commands

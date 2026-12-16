@@ -152,6 +152,8 @@ claude plugin install let-it-snow --marketplace xxxiynyng/its-christmas
 
 데스크톱 앱(`/plugin`이 안 되는 곳)에서는 입력창 옆 **+** → **Plugins** → **Add marketplace**에 `xxxiynyng/its-christmas`를 넣고 **Add plugin**을 누르세요.
 
+**설치한 뒤에는 Claude 앱을 완전히 종료(Mac은 ⌘Q)했다가 다시 켜고**, Code 탭에서 새 세션을 여세요. 그 전에는 배경 없이 빨간 테두리만 보일 수 있어요. Mac에서 다시 켜도 배경이 안 보이면 시스템 설정 → 손쉬운 사용 → 디스플레이에서 **투명도 줄이기**와 **대비 증가**를 끄고 앱을 다시 켜 보세요.
+
 원본 let-it-snow가 이미 설치돼 있다면 먼저 지우고 설치하세요. 플러그인 이름이 같아요.
 
 ## 조작법
