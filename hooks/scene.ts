@@ -272,6 +272,7 @@ const phase = (offset: number, period: number, elapsed: number) => n(-(((offset 
 // machine can hold. A divisor of 60 and 120 (20, 30, 60) keeps the beat even.
 const FPS = 20
 const ticks = (seconds: number) => Math.max(1, Math.round(seconds * FPS))
+const onBeat = (seconds: number) => Math.round(seconds * FPS) / FPS
 const onTick = (seconds: number) => n(ticks(seconds) / FPS)
 // `phase`, rounded to a tick so the delay keeps every group on the same beat.
 const tickPhase = (offset: number, period: number, elapsed: number) => n(-Math.round((((offset + elapsed) % period) + period) % period * FPS) / FPS)
@@ -953,10 +954,11 @@ function snowLayer(layer: SnowLayer, elapsed: number, seed: number, weather: Wea
   for (let g = 0; g < 3; g += 1) {
     let d = ''
     for (let i = 0; i < per; i += 1) {
-      // In cells: the path is scaled up once below.
+      // In cells: the path is scaled up once below. A fill closes each square by
+      // itself, so none spells out its last side.
       const x = X0 + Math.floor(random() * (SPAN + shift)) - shift
       const y = Math.floor(random() * PH)
-      d += `M${x} ${y}h1v1h-1zM${x - shift} ${y - PH}h1v1h-1z`
+      d += `M${x} ${y}h1v1h-1M${x - shift} ${y - PH}h1v1h-1`
     }
     const fall = onTick((layer.fall / weather.speed) * (0.85 + random() * 0.3))
     const sway = onTick(5 + random() * 4)
@@ -1075,13 +1077,13 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
     spans('p-b', climbB, 0) +
     spans('p-reach', [[T(8), HAND_DOWN]], 0) +
     spans('carry', [[0, T(8)]], 0) +
-    frames('hold', [[0, 'opacity:0'], [T(8) - 0.01, 'opacity:0'], [T(8), 'opacity:1;transform:translate(0,0)'], [T(8.6) - 0.01, 'opacity:1;transform:translate(0,0)'], [T(8.6), `opacity:1;transform:translate(0,${-G}px)`], [T(9.3) - 0.01, `opacity:1;transform:translate(0,${-G}px)`], [T(9.3), 'opacity:0'], [STORY, 'opacity:0']]) +
+    frames('hold', [[0, 'opacity:0'], [T(8) - 0.01, 'opacity:0'], [T(8), 'opacity:1;transform:translate(0,0)'], [T(8.6) - 0.01, 'opacity:1;transform:translate(0,0)'], [T(8.6), `opacity:1;transform:translate(0,${-G}px)`], [T(9.3) - 0.01, `opacity:1;transform:translate(0,${-G}px)`], [T(9.3), `opacity:0;transform:translate(0,${-G}px)`], [STORY, `opacity:0;transform:translate(0,${-G}px)`]]) +
     // The presents are drawn in cells, so they drop in cells.
     GIFTS.map((g, i) => frames(`gift${i}`, [[0, 'opacity:0;transform:translate(0,-3px)'], [g.at, 'opacity:0;transform:translate(0,-3px)'], [g.at + 0.3, 'opacity:1;transform:none'], [g.at + 0.42, 'opacity:1;transform:translate(0,-.5px)'], [g.at + 0.55, 'opacity:1;transform:none'], [CAST_OUT, 'opacity:1;transform:none'], [STORY, 'opacity:0;transform:none']])).join('') +
     spans('star-in', [[T(9.3), STORY]], 1) +
     frames('flare', [[0, 'opacity:0;transform:scale(1)'], [T(9.3), 'opacity:0;transform:scale(1)'], [T(9.35), 'opacity:1;transform:scale(2.6)'], [T(10.5), 'opacity:1;transform:scale(1)'], [STORY, 'opacity:1;transform:scale(1)']]) +
     frames('glow', [[0, 'opacity:0'], [T(9.3), 'opacity:0'], [T(10.6), 'opacity:1'], [STORY, 'opacity:1']]) +
-    frames('spill', [[0, 'opacity:0'], [T(9.8), 'opacity:0'], [T(14.3), 'opacity:1'], [STORY, 'opacity:1']]) +
+    frames('spill', [[0, 'opacity:0'], [T(9.8), 'opacity:0;animation-timing-function:steps(45)'], [T(14.3), 'opacity:1'], [STORY, 'opacity:1']]) +
     frames('cast', [[0, 'opacity:0'], [CAST_IN, 'opacity:1'], [CAST_OUT, 'opacity:1'], [STORY, 'opacity:0']]) +
     trod +
     (live
@@ -1091,7 +1093,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
         `.flare{animation:flare ${STORY}s ease-out both;${delay}}` +
         `.glow{animation:glow ${STORY}s ease-out both;${delay}}` +
         GIFTS.map((_, i) => `.gift${i}{animation:gift${i} ${STORY}s ease-in both;${delay}}`).join('') +
-        `.bulb{animation:bulb-on .35s linear both}`
+        `.bulb{animation:bulb-on .35s steps(7) both}`
       : '') +
     `.bulb circle{opacity:.5}.l1,.l2{animation:wk .4s step-end infinite}.l2{animation-delay:-.2s}@keyframes wk{50%{opacity:0}}` +
     `.breathe{animation:breathe ${glow(4.2)}}@keyframes breathe{from{opacity:.55}to{opacity:.9}}` +
@@ -1101,7 +1103,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
 
   const lights = bulbs()
     .map(b => {
-      const on = T(9.8) + b.rel * 4.5 + b.jit
+      const on = onBeat(T(9.8) + b.rel * 4.5 + b.jit)
       return (
         `<g class="bulb" style="animation-delay:${n(on - elapsed)}s">` +
         `<g style="animation:tk ${glow(b.tw)} ${glowPhase(b.jit * 9, b.tw, elapsed)}s">` +
@@ -1156,13 +1158,13 @@ function sleigh(age: number): string {
   const y = 37
   const trail = Array.from({ length: 6 }, (_, k) => {
     const x = -(k + 1) * 2.2
-    return `<rect class="spark" style="animation-delay:${n(-k * 0.13)}s" x="${n(x * G)}" y="${n((4 + Math.sin(k) * 0.8) * G)}" width="${G}" height="${G}" opacity="${n(0.55 * (1 - (k + 1) / 7))}"/>`
+    return `<rect class="spark" style="animation-delay:${n(-k * 0.15)}s" x="${n(x * G)}" y="${n((4 + Math.sin(k) * 0.8) * G)}" width="${G}" height="${G}" opacity="${n(0.55 * (1 - (k + 1) / 7))}"/>`
   }).join('')
   const deer = [0, 1, 2]
     .map(i => {
       const dx = 13 + i * 12
       return (
-        `<g transform="translate(${dx * G} ${-4 * G})"><g class="gallop" style="animation-delay:${n(-i * 0.19)}s">` +
+        `<g transform="translate(${dx * G} ${-4 * G})"><g class="gallop" style="animation-delay:${n(-i * 0.2)}s">` +
         `<g class="flip-a fast">${silhouette(DEER_A)}</g><g class="flip-b fast">${silhouette(DEER_B)}</g></g></g>`
       )
     })
@@ -1403,7 +1405,7 @@ function parkedSleigh(age: number): string {
   const d = `style="animation-delay:${n(-age)}s"`
   const sparks = Array.from({ length: 5 }, (_, k) => {
     const x0 = sx - 2 - k * 2.4
-    return `<rect class="spark" style="animation-delay:${n(-k * 0.13)}s" x="${n(x0 * G)}" y="${n((PARK_FEET - 1 + k * 0.6) * G)}" width="${G}" height="${G}" opacity="${n(0.6 * (1 - k / 5))}"/>`
+    return `<rect class="spark" style="animation-delay:${n(-k * 0.15)}s" x="${n(x0 * G)}" y="${n((PARK_FEET - 1 + k * 0.6) * G)}" width="${G}" height="${G}" opacity="${n(0.6 * (1 - k / 5))}"/>`
   }).join('')
   return (
     `<g class="lsh" ${d}><ellipse cx="${n((PARK_X + 16) * G)}" cy="${n((PARK_FEET + 0.8) * G)}" rx="${17 * G}" ry="${1.6 * G}" fill="rgb(60,72,124)" opacity=".18" shape-rendering="auto"/></g>` +
@@ -1583,8 +1585,11 @@ function away(t: number): [number, number] {
 function landCss(): string {
   const at = (t: number) => landPct(t)
   const x = (c: number) => `translate(${n(c * G)}px)`
+  // Each piece moves in steps of one tick, as the snow does. Most are 0.25 s
+  // long, so that is the default; longer ones name their own count.
+  const beat = (seconds: number) => (ticks(seconds) === ticks(0.25) ? '' : `;animation-timing-function:steps(${ticks(seconds)})`)
   const steps = [0, 0.25, 0.5, 0.75, 1]
-    .map(u => `${at(ARRIVE + u * (STOP - ARRIVE))}{transform:${x(-RUN_IN * (1 - u) ** 2)}}`)
+    .map(u => `${at(ARRIVE + u * (STOP - ARRIVE))}{transform:${x(-RUN_IN * (1 - u) ** 2)}${u < 1 ? beat((STOP - ARRIVE) / 4) : ''}}`)
     .join('')
   const xy = (c: number, h: number) => (h ? `translate(${n(c * G)}px,${n(-h * G)}px)` : x(c))
   const times: number[] = []
@@ -1593,20 +1598,20 @@ function landCss(): string {
   // Opacity holds at 1 from its arrival; the last frame before 100% says so again.
   const leave = times.map((t, i) => {
     const [d, h] = away(t)
-    return `${at(TAKE_OFF + t)}{${i === times.length - 1 ? 'opacity:1;' : ''}transform:${xy(d, h)}}`
+    return `${at(TAKE_OFF + t)}{${i === times.length - 1 ? 'opacity:1;' : ''}transform:${xy(d, h)}${beat(t < AMBLE ? 0.5 : 0.25)}}`
   })
   const away_ = `${leave.join('')}100%{opacity:0;transform:${xy(...away(OUT_SECONDS))}}`
   // The shadow keeps to the snow, and fades as the sleigh climbs.
   const shadow = times.map(t => {
     const [d, h] = away(t)
-    return `${at(TAKE_OFF + t)}{transform:${x(d)};opacity:${n(clamp(1 - h / 12, 0, 1))}}`
+    return `${at(TAKE_OFF + t)}{transform:${x(d)};opacity:${n(clamp(1 - h / 12, 0, 1))}${beat(t < AMBLE ? 0.5 : 0.25)}}`
   })
   const sparks = times.map(t => `${at(TAKE_OFF + t)}{opacity:${away(t)[1] > 0.5 ? 1 : 0}}`)
   // Galloping legs while it runs, standing ones while it waits.
   const run = `${at(TAKE_OFF)},100%{opacity:1}`
   const stand = `${at(TAKE_OFF)},100%{opacity:0}`
   return (
-    `.land,.lsh,.lsp,.lgs,.lgr{opacity:0;animation:${SLEIGH_SECONDS}s linear both}.land{animation-name:land}.lsh{animation-name:lsh}.lsp{animation-name:lsp}` +
+    `.land,.lsh,.lsp,.lgs,.lgr{opacity:0;animation:${SLEIGH_SECONDS}s steps(${ticks(0.25)}) both}.land{animation-name:land}.lsh{animation-name:lsh}.lsp{animation-name:lsp}` +
     `.lgs{animation-name:lgs;animation-timing-function:step-end}.lgr{animation-name:lgr;animation-timing-function:step-end}` +
     `@keyframes land{0%,${at(ARRIVE - 0.01)}{opacity:0;transform:${x(-RUN_IN)}}${at(ARRIVE)}{opacity:1}${steps}${away_}}` +
     `@keyframes lsh{0%,${at(ARRIVE - 0.01)}{opacity:0;transform:${x(-RUN_IN)}}${at(ARRIVE)}{opacity:1}${steps}${shadow.join('')}100%{opacity:0}}` +
@@ -1618,6 +1623,9 @@ function landCss(): string {
 const LAND_CSS = landCss()
 
 export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 'normal', sky = 'auto' }: SceneState): string {
+  // Both stories start on a tick, so their steps fall on the snow's.
+  storyElapsed = onBeat(storyElapsed)
+  if (sleighAge !== undefined) sleighAge = onBeat(sleighAge)
   const weather = snow === 'off' ? undefined : WEATHER[snow]
   const flakes = (layer: number, seed: number) => (weather === undefined ? '' : snowLayer(SNOW[layer]!, elapsed, seed, weather))
   // One fall per distance the wind carries a layer's flakes.
@@ -1655,11 +1663,11 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     // The stars brighten and dim in six steps, each a whole number of ticks long
     // (fill-opacity again, so a star group needs no sheet of its own).
     `.star{animation:st steps(6) infinite alternate}@keyframes st{from{fill-opacity:.3}to{fill-opacity:1}}.s0{animation-duration:2.4s}.s1{animation-duration:3.6s}.s2{animation-duration:4.2s}.s3{animation-duration:5.4s}` +
-    `.flip-a{animation:flip-a .8s step-end infinite}.flip-b{animation:flip-b .8s step-end infinite}.fast{animation-duration:.29s;animation-iteration-count:${runs(SLEIGH_SECONDS, 0.29)}}` +
-    `.fly{animation:fly ${FLY_SECONDS}s linear both}` +
+    `.flip-a{animation:flip-a .8s step-end infinite}.flip-b{animation:flip-b .8s step-end infinite}.fast{animation-duration:.3s;animation-iteration-count:${runs(SLEIGH_SECONDS, 0.3)}}` +
+    `.fly{animation:fly ${FLY_SECONDS}s steps(${ticks(FLY_SECONDS)}) both}` +
     (sleighAge !== undefined ? LAND_CSS : '') +
-    `.drift{animation:drift 3.9s ease-in-out ${runs(FLY_SECONDS, 3.9)} alternate}.gallop{animation:gallop .29s ease-in-out ${runs(SLEIGH_SECONDS, 0.29)} alternate}` +
-    `.spark{animation:tw .5s ease-in-out ${runs(SLEIGH_SECONDS, 0.5)} alternate}` +
+    `.drift{animation:drift 4s steps(20) ${runs(FLY_SECONDS, 4)} alternate}.gallop{animation:gallop .3s steps(6) ${runs(SLEIGH_SECONDS, 0.3)} alternate}` +
+    `.spark{animation:tw .5s steps(10) ${runs(SLEIGH_SECONDS, 0.5)} alternate}` +
     `@keyframes tw{from{opacity:.3}to{opacity:1}}@keyframes tk{from{opacity:1}to{opacity:.55}}` +
     
     shifts.map(s => `@keyframes fall${s}{from{transform:translate(0,0)}to{transform:translate(${s * G}px,${H}px)}}`).join('') +
@@ -1667,7 +1675,7 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     `@keyframes bulb-on{from{opacity:0}to{opacity:1}}` +
     `@keyframes flip-a{0%{opacity:.9}50%{opacity:0}}@keyframes flip-b{0%{opacity:0}50%{opacity:.9}}` +
     `@keyframes fly{from{transform:translate(${(X0 - 62) * G}px,0)}to{transform:translate(${(X1 + 6) * G}px,0)}}` +
-    `@keyframes drift{from{transform:translate(0,${-1.5 * G}px)}to{transform:translate(0,${1.5 * G}px)}}` +
+    `@keyframes drift{from{transform:translate(0,${-1.5 * G}px)}25%{transform:translate(0,${-1.06 * G}px);animation-timing-function:steps(40)}75%{transform:translate(0,${1.06 * G}px)}to{transform:translate(0,${1.5 * G}px)}}` +
     `@keyframes gallop{from{transform:translate(0,${-0.7 * G}px)}to{transform:translate(0,${0.7 * G}px)}}` +
     tale.css +
     settle.css +
