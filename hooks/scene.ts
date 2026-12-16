@@ -272,6 +272,9 @@ const phase = (offset: number, period: number, elapsed: number) => n(-(((offset 
 // machine can hold. A divisor of 60 and 120 (20, 30, 60) keeps the beat even.
 const FPS = 20
 const ticks = (seconds: number) => Math.max(1, Math.round(seconds * FPS))
+// Where a long timeline's keyframe falls, in percent. Two decimals of a minute is
+// 6 ms, enough for a step to miss its tick and show a frame late.
+const fine = (percent: number) => Number(percent.toFixed(4))
 const onBeat = (seconds: number) => Math.round(seconds * FPS) / FPS
 const onTick = (seconds: number) => n(ticks(seconds) / FPS)
 // `phase`, rounded to a tick so the delay keeps every group on the same beat.
@@ -1152,7 +1155,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
 
 // ---------------------------------------------------------------- sleigh
 
-const landPct = (t: number) => `${n((clamp(t, 0, SLEIGH_SECONDS) / SLEIGH_SECONDS) * 100)}%`
+const landPct = (t: number) => `${fine((clamp(t, 0, SLEIGH_SECONDS) / SLEIGH_SECONDS) * 100)}%`
 
 function sleigh(age: number): string {
   const y = 37
@@ -1476,7 +1479,7 @@ function glideEase(t: number): number {
 }
 
 function skateCss(): string {
-  const pc = (t: number) => n((t / LOOP) * 100)
+  const pc = (t: number) => fine((t / LOOP) * 100)
   // Whole pixels: the picture is near its size limit. (The shorter `translate`
   // property would take this off the compositor and cost far more.)
   const at = (x: number, y: number) => `transform:translate(${Math.round(x * G)}px,${Math.round(y * G)}px)`
