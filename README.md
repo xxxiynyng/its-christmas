@@ -35,7 +35,7 @@ No picture files are pasted in: the whole scene is drawn by code, pixel by pixel
 - **A few warm points in a cold night.** Against the navy sky and blue snow, only the windows, the dock lantern and the tree lights glow yellow.
 - **Visits, not constant motion.** Santa and the sleigh come and go; the rest of the time there is only snow and twinkling.
 - **Gentle sparkle.** The star breathes slowly and the snow falls slowly. There is no blizzard level.
-- **Smooth.** Snow and stars, which move across the whole picture, step at 20 frames a second to avoid stalls.
+- **Smooth.** Snow, stars, small lights, the sleigh and the skater share one 20-steps-a-second clock, so the picture is redrawn less often and runs lighter.
 
 ### Colors
 

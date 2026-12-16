@@ -863,7 +863,7 @@ function treeSnow(elapsed: number): { svg: string; css: string } {
     `@keyframes shake{0%,${pct(SHAKE_AT)},${pct(SHAKE_AT + 1.4)},100%{transform:translate(0,0)}` +
     [0.15, 0.35, 0.55, 0.75, 0.95, 1.15].map((t, i) => `${pct(SHAKE_AT + t)}{transform:translate(${i % 2 ? -G : G}px,0)}`).join('') +
     `}` +
-    `@keyframes poof{0%,${pct(SHAKE_AT + 0.2)}{opacity:0;transform:translate(0,0)}${pct(SHAKE_AT + 0.5)}{opacity:.9}${pct(SHAKE_AT + 2.4)}{opacity:0;transform:translate(0,${6 * G}px)}100%{opacity:0}}` +
+    `@keyframes poof{0%,${pct(SHAKE_AT + 0.2)}{opacity:0;transform:translate(0,0)}${pct(SHAKE_AT + 0.5)}{opacity:.9}${pct(SHAKE_AT + 2.4)}{opacity:0;transform:translate(0,${6 * G}px)}100%{opacity:0;transform:translate(0,${6 * G}px)}}` +
     stages.map((_, i) => `.settle${i}{opacity:0;animation:settle${i} ${SETTLE}s linear ${delay}s infinite backwards}`).join('') +
     `.shake{animation:shake ${SETTLE}s linear ${delay}s infinite backwards}` +
     `.poof{opacity:0;animation:poof ${SETTLE}s ease-out ${delay}s infinite backwards}`
