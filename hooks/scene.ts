@@ -276,6 +276,19 @@ const onTick = (seconds: number) => n(ticks(seconds) / FPS)
 // `phase`, rounded to a tick so the delay keeps every group on the same beat.
 const tickPhase = (offset: number, period: number, elapsed: number) => n(-Math.round((((offset + elapsed) % period) + period) % period * FPS) / FPS)
 
+// The same goes for the small lights: one lamp fading at the display's own rate
+// has the whole picture drawn 60 times a second, however slow the snow. Fades are
+// slow and faint, so they step GLOW_FPS times a second, on beats the snow's ticks
+// share, and cost no drawing of their own. A divisor of FPS keeps them on the beat.
+const GLOW_FPS = 5
+const beats = (seconds: number) => Math.max(1, Math.round(seconds * GLOW_FPS))
+// Duration and timing of a to-and-fro fade of about `seconds` each way.
+const glow = (seconds: number) => `${n(beats(seconds) / GLOW_FPS)}s steps(${beats(seconds)}) infinite alternate`
+const glowPhase = (offset: number, seconds: number, elapsed: number) => {
+  const period = (2 * beats(seconds)) / GLOW_FPS
+  return n(-Math.round(((((offset + elapsed) % period) + period) % period) * GLOW_FPS) / GLOW_FPS)
+}
+
 // ---------------------------------------------------------------- layout
 
 const GROUND = Math.round(PH * 0.84) // 105
@@ -1081,7 +1094,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
         `.bulb{animation:bulb-on .35s linear both}`
       : '') +
     `.l1,.l2{animation:wk .4s step-end infinite}.l2{animation-delay:-.2s}@keyframes wk{50%{opacity:0}}` +
-    `.breathe{animation:breathe 4.2s ease-in-out infinite alternate}@keyframes breathe{from{opacity:.55}to{opacity:.9}}` +
+    `.breathe{animation:breathe ${glow(4.2)}}@keyframes breathe{from{opacity:.55}to{opacity:.9}}` +
     `.who{transform:translate(${n(OFF_X * G)}px,${n((GROUND - PERSON_H) * G)}px)}.lw,.p-step,.hold,.p-back,.p-a,.p-b,.p-reach,.carry{opacity:0}` +
     // Between stories nobody is there: no Santa, ladder, presents or footprints.
     `.cast,.santa,.sin,.dint,.dhalf,.dh,.dc,.dl,${GIFTS.map((_, i) => `.gift${i}`).join(',')},${[...legs, first].map((_, k) => `.tr${k}`).join(',')}{opacity:0}`
@@ -1091,7 +1104,7 @@ function story(elapsed: number): { spill: string; deco: string; person: string; 
       const on = T(9.8) + b.rel * 4.5 + b.jit
       return (
         `<g class="bulb" style="animation-delay:${n(on - elapsed)}s">` +
-        `<g class="twinkle" style="animation-duration:${n(b.tw)}s;animation-delay:${phase(b.jit * 9, b.tw * 2, elapsed)}s">` +
+        `<g style="animation:twinkle ${glow(b.tw)} ${glowPhase(b.jit * 9, b.tw, elapsed)}s">` +
         `<circle cx="${n((b.x + 0.5) * G)}" cy="${n((b.y + 0.5) * G)}" r="${n(2.2 * G)}" fill="url(#bulb)" opacity=".5"/>` +
         `<rect x="${b.x * G}" y="${b.y * G}" width="${G}" height="${G}" fill="${rgb(b.c)}"/></g></g>`
       )
@@ -1279,13 +1292,13 @@ function cabin(elapsed: number): string {
   // The string of lights along the gable's edges.
   const lights = new Pixels()
   bulbs.forEach(([c, r], i) => lights.put(hx + c, HUT_TOP + r, BULBS[i % BULBS.length]!))
-  svg += `<g class="twinkle" style="animation-duration:2.8s;animation-delay:${phase(0, 5.6, elapsed)}s">${lights.svg()}</g>`
+  svg += `<g style="animation:twinkle ${glow(2.8)} ${glowPhase(0, 2.8, elapsed)}s">${lights.svg()}</g>`
 
   // Smoke from the chimney: a few puffs rising and drifting off.
   const sx = (hx + m + 4) * G
   const sy = (HUT_TOP - 1) * G
   for (let i = 0; i < 3; i += 1)
-    svg += `<rect class="smoke" style="animation-delay:${phase(i * 2.4, 7.2, elapsed)}s" x="${sx}" y="${sy}" width="${2 * G}" height="${2 * G}"/>`
+    svg += `<rect class="smoke" style="animation-delay:${tickPhase(i * 2.4, 7.2, elapsed)}s" x="${sx}" y="${sy}" width="${2 * G}" height="${2 * G}"/>`
 
   return `<g class="hut">${svg}</g>`
 }
@@ -1590,22 +1603,25 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
   const skyStops = [0, 0.25, 0.5, 0.75, 1]
     .map(t => `<stop offset="${n(t * (GROUND / PH))}" stop-color="${rgb(mix(SKY_TOP, SKY_LOW, t ** 1.6))}" class="sk${Math.round(t * 4)}"/>`)
     .join('')
+  // The sleigh's own small motions stop once it is gone: left running they would
+  // keep the picture redrawing, unseen, until the next rebuild.
+  const runs = (until: number, each: number) => (sleighAge === undefined ? 0 : Math.ceil(Math.max(0, until - sleighAge) / each) + 1)
   const groundColors = [0, 1, 2, 3].map(i => `.g${i}{fill:${rgb(mix(GROUND_TOP, GROUND_LOW, i / 3))}}`).join('')
 
   const css =
     `${groundColors}${PEAK_CSS('night')}.vl{fill:rgb(255,210,130)}.rl{fill:rgb(255,190,110);opacity:.5}` +
-    `.dk0{fill:rgb(255,110,110)}.dk1{fill:rgb(255,226,140)}.dk2{fill:rgb(150,255,170)}.dk3{fill:rgb(160,205,255)}.dkr{opacity:.4}.dk{animation:dkt ease-in-out infinite alternate}@keyframes dkt{from{opacity:.55}to{opacity:1}}.dk.dk0{animation-duration:2.3s}.dk.dk1{animation-duration:3.1s}.dk.dk2{animation-duration:2.7s}.dk.dk3{animation-duration:3.6s}` +
-    `.ln{fill:rgb(255,220,150);animation:flick 2.9s ease-in-out infinite alternate}.lnr{fill:rgb(255,200,120);opacity:.45}@keyframes flick{0%{opacity:1}40%{opacity:.8}70%{opacity:.95}100%{opacity:.85}}` +
-    `.v0{animation:tw 3.1s ease-in-out infinite alternate}.v1{animation:tw 4.3s ease-in-out infinite alternate}.v2{animation:tw 5.7s ease-in-out infinite alternate}.v3{animation:tw 2.6s ease-in-out infinite alternate}` +
+    `.dk0{fill:rgb(255,110,110)}.dk1{fill:rgb(255,226,140)}.dk2{fill:rgb(150,255,170)}.dk3{fill:rgb(160,205,255)}.dkr{opacity:.4}@keyframes dkt{from{opacity:.55}to{opacity:1}}${[2.4, 3.2, 2.8, 3.6].map((s, i) => `.dk.dk${i}{animation:dkt ${glow(s)}}`).join('')}` +
+    `.ln{fill:rgb(255,220,150);animation:flick 3s infinite alternate}.lnr{fill:rgb(255,200,120);opacity:.45}@keyframes flick{0%{opacity:1;animation-timing-function:steps(6)}40%{opacity:.8;animation-timing-function:steps(6)}80%{opacity:.95;animation-timing-function:steps(3)}100%{opacity:.85}}` +
+    [3.2, 4.4, 5.8, 2.6].map((s, i) => `.v${i}{animation:tw ${glow(s)}}`).join('') +
     `.sh0{animation:flip-a 1.4s step-end infinite}.sh1{animation:flip-b 1.4s step-end infinite}` +
     `.rp0{animation:flip-a 3.2s step-end infinite}.rp1{animation:flip-b 3.2s step-end infinite}` +
     `.star{fill:${rgb(STAR)}}.snow{fill:${rgb(FLAKE)}}.spark{fill:${rgb(GOLD)}}` +
     // The cabin's path, a shade of the snow it crosses, and its chimney smoke.
     `.tp0{fill:rgb(70,84,136);opacity:.22}.tp1{fill:rgb(52,62,112);opacity:.55}` +
-    `.smoke{fill:rgb(206,214,234);opacity:.35;animation:smoke 7.2s linear infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,0)}15%{opacity:.45}100%{opacity:0;transform:translate(${3 * G}px,${-12 * G}px)}}` +
+    `.smoke{fill:rgb(206,214,234);opacity:.35;animation:smoke 7.2s infinite}@keyframes smoke{0%{opacity:0;transform:translate(0,0);animation-timing-function:steps(${ticks(0.9)})}12.5%{opacity:.45;transform:translate(${0.375 * G}px,${-1.5 * G}px);animation-timing-function:steps(${ticks(6.3)})}100%{opacity:0;transform:translate(${3 * G}px,${-12 * G}px)}}` +
     // Night in a dark window; a pale winter day in a light one: the sky clears,
     // the moon and stars go, and daylight washes the far shore and the water.
-    `.day,.ice,.skate{display:none}.ice{fill:rgb(140,174,224)}.ice-e{fill:rgb(104,132,190)}.ice-l{fill:rgb(252,253,255)}.ice-s{opacity:.55}` + SKATE_CSS +
+    `.day,.ice,.skate{display:none}.ice{fill:rgb(140,174,224)}.ice-e{fill:rgb(104,132,190)}.ice-l{fill:rgb(252,253,255)}.ice-s{opacity:.55}` + (sky === 'night' ? '' : SKATE_CSS) +
     // /snow day and /snow night pin one look, whatever the window.
     `@media ${sky === 'day' ? 'all' : sky === 'night' ? 'not all' : '(prefers-color-scheme: light)'}{` +
     `.sk0{stop-color:#5b86bd}.sk1{stop-color:#7a9fcb}.sk2{stop-color:#9dbad9}.sk3{stop-color:#c0d3e6}.sk4{stop-color:#dde8f2}` +
@@ -1615,12 +1631,11 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     // The stars brighten and dim in six steps, each a whole number of ticks long
     // (fill-opacity again, so a star group needs no sheet of its own).
     `.star{animation:st steps(6) infinite alternate}@keyframes st{from{fill-opacity:.3}to{fill-opacity:1}}.s0{animation-duration:2.4s}.s1{animation-duration:3.6s}.s2{animation-duration:4.2s}.s3{animation-duration:5.4s}` +
-    `.twinkle{animation:twinkle ease-in-out infinite alternate}` +
-    `.flip-a{animation:flip-a .8s step-end infinite}.flip-b{animation:flip-b .8s step-end infinite}.fast{animation-duration:.29s}` +
+    `.flip-a{animation:flip-a .8s step-end infinite}.flip-b{animation:flip-b .8s step-end infinite}.fast{animation-duration:.29s;animation-iteration-count:${runs(SLEIGH_SECONDS, 0.29)}}` +
     `.fly{animation:fly ${FLY_SECONDS}s linear both}` +
     (sleighAge !== undefined ? LAND_CSS : '') +
-    `.drift{animation:drift 3.9s ease-in-out infinite alternate}.gallop{animation:gallop .29s ease-in-out infinite alternate}` +
-    `.spark{animation:tw .5s ease-in-out infinite alternate}` +
+    `.drift{animation:drift 3.9s ease-in-out ${runs(FLY_SECONDS, 3.9)} alternate}.gallop{animation:gallop .29s ease-in-out ${runs(SLEIGH_SECONDS, 0.29)} alternate}` +
+    `.spark{animation:tw .5s ease-in-out ${runs(SLEIGH_SECONDS, 0.5)} alternate}` +
     `@keyframes tw{from{opacity:.3}to{opacity:1}}@keyframes twinkle{from{opacity:1}to{opacity:.55}}` +
     
     shifts.map(s => `@keyframes fall${s}{from{transform:translate(0,0)}to{transform:translate(${s * G}px,${H}px)}}`).join('') +
@@ -1670,7 +1685,8 @@ export function buildScene({ elapsed, storyElapsed = elapsed, sleighAge, snow = 
     STILL.lights +
     `<circle cx="${(LANTERN[0] + 0.5) * G}" cy="${(LANTERN[1] + 1) * G}" r="${7 * G}" fill="url(#warm)" shape-rendering="auto"/>` +
     `<rect class="day" x="${X0 * G}" y="${VIEW_TOP}" width="${SPAN * G}" height="${H - VIEW_TOP}"/>` +
-    skaters(elapsed) +
+    // Pinned to night she never shows, and hidden animations still cost: leave her out.
+    (sky === 'night' ? '' : skaters(elapsed)) +
     flakes(0, 101) +
     (sleighAge !== undefined && sleighAge < SLEIGH_SECONDS ? sleigh(sleighAge) : '') +
     cabin(elapsed) +
