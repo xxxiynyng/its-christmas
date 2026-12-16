@@ -16,7 +16,7 @@ A snowy winter scene behind your Claude Code conversation. In the desktop app, p
 - **Snow**: falls more slowly than in the original. There are three levels: off, light and normal.
 - **Night and day**: a snowy night by default, whatever the window. A command can switch to an overcast winter day, or follow the window (night in a dark one, day in a light one).
 - **Skating, by day only**: in daylight the lake freezes into pale blue ice, edged with a rim of snow, and a little girl in a red hooded coat skates on it. She pushes off, glides a long way on one skate, rests and looks around, twirls once and nearly falls once, over and over (about 60 s).
-- **Glass behind the conversation**: almost clear and unblurred, so the pixel art stays crisp. `/snow blur` blurs the scene if the text is hard to read.
+- **Glass behind the conversation**: almost clear and unblurred, so the pixel art stays crisp. If the text is hard to read, `/snow blur` blurs the scene and lays a soft veil over it.
 
 | The sleigh at night | An overcast winter day, skating on the frozen lake |
 | --- | --- |
@@ -35,7 +35,21 @@ No picture files are pasted in: the whole scene is drawn by code, pixel by pixel
 - **A few warm points in a cold night.** Against the navy sky and blue snow, only the windows, the dock lantern and the tree lights glow yellow.
 - **Visits, not constant motion.** Santa and the sleigh come and go; the rest of the time there is only snow and twinkling.
 - **Gentle sparkle.** The star breathes slowly and the snow falls slowly. There is no blizzard level.
-- **Smooth.** Snow, stars, small lights, the sleigh and the skater share one 20-steps-a-second clock, so the picture is redrawn less often and runs lighter.
+- **Light on the computer.** It stays open all day, so everything moves on one shared beat. See [Keeping it light](#keeping-it-light).
+
+### Keeping it light
+
+The app shows the backdrop as one picture, so if even a single small light moves 60 times a second, the whole picture is drawn again 60 times a second.
+
+- **One beat.** Snow, smoke, the sleigh and the skater move 20 times a second, and the small lights change brightness 5 times a second on the same beat. Outside short moments such as the star's flare, the picture is redrawn about 20 times a second instead of 60.
+- **Nothing moves unseen.** Motion stops once the sleigh has gone or the star is set, and a scene pinned to night leaves out the skater.
+
+| Scene | GPU process CPU before | After |
+| --- | --- | --- |
+| Night, snow only | about 60% | 24–33% |
+| Day, snow only | 53–70% | 33–35% |
+
+*Measured in Chrome on one Intel Mac (December 16, 2026), showing the scene as a picture the way the app does, without blur. Your numbers will differ.*
 
 ### Colors
 
@@ -71,7 +85,7 @@ A big fir in front of the log cabin, on the right of the scene. Snow rests on th
 
 ### Santa sets the star (about 28 s)
 
-It starts when the session starts, then about every 2 minutes, and right away when you type `/snow tree`.
+It starts when the session starts, then about every 2 minutes, and right away when you type `/snow tree`. Your first message also plays it again from the start.
 
 ![Santa walks home along his footprints and steps in through the cabin door](docs/scene-night-door.png)
 
@@ -154,7 +168,7 @@ If the original let-it-snow is already installed, remove it first. Both plugins 
 | `/snow night` | A snowy night, whatever the window's setting (default) |
 | `/snow day` | An overcast winter day, whatever the window's setting |
 | `/snow auto` | Night in a dark window, day in a light one |
-| `/snow blur` (`on` / `off`) | Blur the scene behind the conversation (off by default) |
+| `/snow blur` (`on` / `off`) | Blur the scene behind the conversation and lay a soft veil over it, so the text is easier to read (off by default) |
 | `/snow help` | List the commands |
 
 Your snow level, night or day setting and blur setting carry over to the next session.
